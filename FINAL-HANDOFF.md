@@ -1,0 +1,24 @@
+# Final Release Handoff — Khidmat AI v6.0.0
+
+Khidmat AI has been upgraded from the V5 single-file prototype into a modular, security-hardened, multi-portal welfare operations platform ready for local hackathon demonstration, GitHub publication, and containerized production deployment (once external credentials/hosting are supplied).
+
+## Verified Completed Scope
+- **Backend (`khidmat/`)**: Modular architecture (`config`, `validation`, `security`, `db`, `allocation`, `ai`, `service`, `api`, `wsgi`) with zero mandatory third-party runtime dependencies.
+- **Database**: SQLite WAL schema v2 with foreign keys, CHECK constraints, indexes, versioned V5->V2 migration, hot online backup CLI (`python app.py backup`), and separated synthetic Karachi seed data (`SEED_DEMO_DATA=1`).
+- **Four Role-Based Portals (`static/`)**: Complete enterprise humanitarian UI/UX (deep forest emerald, warm ivory, heritage gold), zero-CDN inline SVG icons/charts, strict CSP (zero `'unsafe-inline'`), English / Roman Urdu / Urdu (full RTL), responsive from `360×800` to `1920×1080`.
+- **Automated Verification**: 28/28 unit, mocked Gemini AI, integration, and security/concurrency tests passing in both standard Python and `python -O`; Chromium E2E passing across all 4 portals and 6 viewports with zero JS/console/CSP errors, zero failed HTTP calls, and zero horizontal overflow. See `TEST-RESULTS.txt` and `screenshots/`.
+- **Packaging**: Clean local Git repository initialized (excluding secrets and DBs), complete 17-document Markdown suite, `DEMO.md` pitch/script/storyboard/Q&A, `SUBMISSION.md` Devpost package, and clean release archive at `D:\khidmat-ai\khidmat-ai-v6-release.zip`.
+
+## Remaining External Items (Only External Credentials/Infrastructure)
+1. **Live Google Gemini API verification**: Supply `GEMINI_API_KEY` locally and test a consented synthetic request. *(Deterministic fallback and mocked Gemini REST protocol are already verified.)*
+2. **Docker build execution**: Start Docker Desktop/Engine and run `docker compose up --build` (or push to GitHub Actions).
+3. **GitHub remote publication**: Create a repository on GitHub, run `git remote add origin <url> && git push -u origin main`.
+4. **Public HTTPS deployment**: Choose a host (e.g., Render, Fly.io, Railway, or Linux VPS with Caddy/Nginx), set `APP_ENV=production`, `DEMO_MODE=0`, `SECURE_COOKIE=1`, `ADMIN_PASSWORD=...`, `ALLOWED_HOSTS=...`, and verify `/api/ready`.
+5. **Demo video recording & Devpost submission**: Record the live app using `DEMO.md`, fill repository/deployment/video URLs in `SUBMISSION.md`, and submit manually.
+6. **Pre-pilot governance**: Complete independent security review and Urdu screen-reader usability testing before onboarding real beneficiaries.
+
+## Quick Startup
+- **Windows (PowerShell):** `$env:DEMO_MODE="1"; python app.py`
+- **macOS / Linux:** `DEMO_MODE=1 python3 app.py`
+- **URL:** `http://127.0.0.1:8000`
+- **Demo accounts (local only):** `admin`, `donor`, `beneficiary`, `volunteer` — password `Demo12345!`

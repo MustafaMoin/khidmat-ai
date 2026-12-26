@@ -1,0 +1,32 @@
+services:
+  khidmat-ai:
+    build: .
+    container_name: khidmat-ai
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Override APP_ENV=production, SECURE_COOKIE=1, DEMO_MODE=0 behind TLS reverse proxy.
+      APP_ENV: ${APP_ENV:-development}
+      DEMO_MODE: ${DEMO_MODE:-0}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-0}
+      SECURE_COOKIE: ${SECURE_COOKIE:-0}
+      KHIDMAT_DB: /data/khidmat.db
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+    volumes:
+      - khidmat_data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  khidmat_data:

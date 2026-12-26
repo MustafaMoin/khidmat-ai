@@ -1,0 +1,16 @@
+{
+  "name": "Khidmat AI — Welfare Operations Platform",
+  "short_name": "Khidmat AI",
+  "description": "Human-supervised food and welfare coordination platform for Karachi.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F4EE",
+  "theme_color": "#0F3D30",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

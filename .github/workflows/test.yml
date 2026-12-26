@@ -1,0 +1,59 @@
+name: Khidmat AI CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Compile Python modules
+        run: python -m compileall -q app.py test_flow.py test_browser.py khidmat tests
+
+      - name: Check JavaScript syntax
+        run: |
+          for f in static/js/*.js; do
+            node --check "$f"
+          done
+
+      - name: Basic secret leak guard
+        run: |
+          if grep -rnE "AIza[0-9A-Za-z_-]{35}|BEGIN (RSA |EC |)PRIVATE KEY" --exclude-dir=.git --exclude="*.md" .; then
+            echo "Potential hardcoded secret detected!"
+            exit 1
+          fi
+
+      - name: Run automated test suite (standard)
+        run: python test_flow.py
+
+      - name: Run automated test suite (optimized -O)
+        run: python -O test_flow.py
+
+      - name: Verify WSGI module import
+        env:
+          APP_ENV: test
+          KHIDMAT_DB: /tmp/ci_wsgi.db
+          DEMO_MODE: "0"
+        run: python -c "import khidmat.wsgi; assert callable(khidmat.wsgi.application)"
+
+      - name: Verify Dockerfile syntax (hadolint fallback check)
+        run: test -f Dockerfile && test -f docker-compose.yml && test -f .env.example

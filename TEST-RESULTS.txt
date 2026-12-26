@@ -1,0 +1,84 @@
+=== KHIDMAT AI V6 VERIFICATION (2026-12-27T01:21:21.6647763+05:00) ===
+--- Python compile ---
+PY_COMPILE: PASS
+--- JS syntax ---
+JS OK: api.js
+JS OK: app.js
+JS OK: charts.js
+JS OK: i18n.js
+JS OK: icons.js
+JS OK: ui.js
+--- Secret scan ---
+SECRET_SCAN: PASS (0 matches)
+--- WSGI smoke ---
+WSGI_IMPORT: PASS
+--- Automated test suite (standard) ---
+test_fallback_when_no_key_multilingual (test_ai.AiIntegrationTests.test_fallback_when_no_key_multilingual) ... ok
+test_gemini_valid_response_redacts_pii_and_uses_header_key (test_ai.AiIntegrationTests.test_gemini_valid_response_redacts_pii_and_uses_header_key) ... ok
+test_malformed_json_and_429_fall_back_gracefully (test_ai.AiIntegrationTests.test_malformed_json_and_429_fall_back_gracefully) ... ok
+test_prompt_injection_tag_escape_and_eligibility_sanitization (test_ai.AiIntegrationTests.test_prompt_injection_tag_escape_and_eligibility_sanitization) ... ok
+test_complete_13_step_lifecycle_and_exceptions (test_integration.FullWorkflowIntegrationTests.test_complete_13_step_lifecycle_and_exceptions) ... ok
+test_legacy_v5_database_migration (test_integration.FullWorkflowIntegrationTests.test_legacy_v5_database_migration) ... ok
+test_register_and_password_rotation_and_deactivation (test_integration.FullWorkflowIntegrationTests.test_register_and_password_rotation_and_deactivation) ... ok
+test_account_lockout_on_repeated_failures (test_security.SecurityTests.test_account_lockout_on_repeated_failures) ... ok
+test_concurrent_allocation_prevents_over_allocation (test_security.SecurityTests.test_concurrent_allocation_prevents_over_allocation) ... ok
+test_csrf_and_origin_enforcement (test_security.SecurityTests.test_csrf_and_origin_enforcement) ... ok
+test_logout_clears_cookie_and_revokes_session (test_security.SecurityTests.test_logout_clears_cookie_and_revokes_session) ... ok
+test_production_refuses_demo_mode (test_security.SecurityTests.test_production_refuses_demo_mode) ... ok
+test_rbac_idor_sqli_path_traversal_and_expired_block (test_security.SecurityTests.test_rbac_idor_sqli_path_traversal_and_expired_block) ... ok
+test_strict_csp_and_security_headers_no_unsafe_inline (test_security.SecurityTests.test_strict_csp_and_security_headers_no_unsafe_inline) ... ok
+test_blocks_expired_and_category_mismatch (test_unit.AllocationAndFairnessTests.test_blocks_expired_and_category_mismatch) ... ok
+test_delivery_state_machine_enforces_pickup_confirmed (test_unit.AllocationAndFairnessTests.test_delivery_state_machine_enforces_pickup_confirmed) ... ok
+test_fairness_invariant_ignores_identity_markers (test_unit.AllocationAndFairnessTests.test_fairness_invariant_ignores_identity_markers) ... ok
+test_fefo_and_area_proximity_ranking (test_unit.AllocationAndFairnessTests.test_fefo_and_area_proximity_ranking) ... ok
+test_fuzzy_duplicate_detection (test_unit.AllocationAndFairnessTests.test_fuzzy_duplicate_detection) ... ok
+test_partial_fulfillment_and_no_double_allocation (test_unit.AllocationAndFairnessTests.test_partial_fulfillment_and_no_double_allocation) ... ok
+test_password_hashing_and_legacy_migration (test_unit.SecurityHelperTests.test_password_hashing_and_legacy_migration) ... ok
+test_password_strength_policy (test_unit.SecurityHelperTests.test_password_strength_policy) ... ok
+test_pii_redaction_pakistani_formats (test_unit.SecurityHelperTests.test_pii_redaction_pakistani_formats) ... ok
+test_clean_int_rejects_bad_types (test_unit.ValidationTests.test_clean_int_rejects_bad_types) ... ok
+test_clean_text_strips_control_chars (test_unit.ValidationTests.test_clean_text_strips_control_chars) ... ok
+test_csv_formula_injection_neutralized (test_unit.ValidationTests.test_csv_formula_injection_neutralized) ... ok
+test_food_safety_blocks_expired_and_invalid_windows (test_unit.ValidationTests.test_food_safety_blocks_expired_and_invalid_windows) ... ok
+test_username_policy (test_unit.ValidationTests.test_username_policy) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 9.445s
+
+OK
+--- Automated test suite (-O optimized) ---
+test_fallback_when_no_key_multilingual (test_ai.AiIntegrationTests.test_fallback_when_no_key_multilingual) ... ok
+test_gemini_valid_response_redacts_pii_and_uses_header_key (test_ai.AiIntegrationTests.test_gemini_valid_response_redacts_pii_and_uses_header_key) ... ok
+test_malformed_json_and_429_fall_back_gracefully (test_ai.AiIntegrationTests.test_malformed_json_and_429_fall_back_gracefully) ... ok
+test_prompt_injection_tag_escape_and_eligibility_sanitization (test_ai.AiIntegrationTests.test_prompt_injection_tag_escape_and_eligibility_sanitization) ... ok
+test_complete_13_step_lifecycle_and_exceptions (test_integration.FullWorkflowIntegrationTests.test_complete_13_step_lifecycle_and_exceptions) ... ok
+test_legacy_v5_database_migration (test_integration.FullWorkflowIntegrationTests.test_legacy_v5_database_migration) ... ok
+test_register_and_password_rotation_and_deactivation (test_integration.FullWorkflowIntegrationTests.test_register_and_password_rotation_and_deactivation) ... ok
+test_account_lockout_on_repeated_failures (test_security.SecurityTests.test_account_lockout_on_repeated_failures) ... ok
+test_concurrent_allocation_prevents_over_allocation (test_security.SecurityTests.test_concurrent_allocation_prevents_over_allocation) ... ok
+test_csrf_and_origin_enforcement (test_security.SecurityTests.test_csrf_and_origin_enforcement) ... ok
+test_logout_clears_cookie_and_revokes_session (test_security.SecurityTests.test_logout_clears_cookie_and_revokes_session) ... ok
+test_production_refuses_demo_mode (test_security.SecurityTests.test_production_refuses_demo_mode) ... ok
+test_rbac_idor_sqli_path_traversal_and_expired_block (test_security.SecurityTests.test_rbac_idor_sqli_path_traversal_and_expired_block) ... ok
+test_strict_csp_and_security_headers_no_unsafe_inline (test_security.SecurityTests.test_strict_csp_and_security_headers_no_unsafe_inline) ... ok
+test_blocks_expired_and_category_mismatch (test_unit.AllocationAndFairnessTests.test_blocks_expired_and_category_mismatch) ... ok
+test_delivery_state_machine_enforces_pickup_confirmed (test_unit.AllocationAndFairnessTests.test_delivery_state_machine_enforces_pickup_confirmed) ... ok
+test_fairness_invariant_ignores_identity_markers (test_unit.AllocationAndFairnessTests.test_fairness_invariant_ignores_identity_markers) ... ok
+test_fefo_and_area_proximity_ranking (test_unit.AllocationAndFairnessTests.test_fefo_and_area_proximity_ranking) ... ok
+test_fuzzy_duplicate_detection (test_unit.AllocationAndFairnessTests.test_fuzzy_duplicate_detection) ... ok
+test_partial_fulfillment_and_no_double_allocation (test_unit.AllocationAndFairnessTests.test_partial_fulfillment_and_no_double_allocation) ... ok
+test_password_hashing_and_legacy_migration (test_unit.SecurityHelperTests.test_password_hashing_and_legacy_migration) ... ok
+test_password_strength_policy (test_unit.SecurityHelperTests.test_password_strength_policy) ... ok
+test_pii_redaction_pakistani_formats (test_unit.SecurityHelperTests.test_pii_redaction_pakistani_formats) ... ok
+test_clean_int_rejects_bad_types (test_unit.ValidationTests.test_clean_int_rejects_bad_types) ... ok
+test_clean_text_strips_control_chars (test_unit.ValidationTests.test_clean_text_strips_control_chars) ... ok
+test_csv_formula_injection_neutralized (test_unit.ValidationTests.test_csv_formula_injection_neutralized) ... ok
+test_food_safety_blocks_expired_and_invalid_windows (test_unit.ValidationTests.test_food_safety_blocks_expired_and_invalid_windows) ... ok
+test_username_policy (test_unit.ValidationTests.test_username_policy) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 8.757s
+
+OK
+--- Chromium E2E + 6-viewport audit ---
+PASS: Chromium verified 4 portals, 6 viewports (6), Urdu RTL, AI assist, delivery workflow, keyboard Escape, 0 JS/console/CSP errors, 0 failed HTTP calls, 0 horizontal overflow. Screenshots saved in D:\khidmat-ai\khidmat-ai\screenshots

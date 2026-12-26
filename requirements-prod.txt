@@ -1,0 +1,3 @@
+# Core Khidmat AI requires zero third-party runtime dependencies (Python 3.10+ stdlib).
+# Optional production WSGI server for Linux/Docker deployments:
+gunicorn>=23.0,<24.0

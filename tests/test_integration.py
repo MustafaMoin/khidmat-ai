@@ -1,0 +1,314 @@
+"""End-to-end HTTP integration tests across all 4 portals, persistence, backup, migration, and WSGI."""
+
+from __future__ import annotations
+
+import http.cookiejar
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.error
+import urllib.request
+from datetime import timedelta
+
+from khidmat.api import ApiRouter
+from khidmat.config import Settings
+from khidmat.db import Database, backup_sqlite_db
+from khidmat.service import KhidmatService
+from khidmat.validation import iso_utc, now_utc
+
+
+class HttpClient:
+    def __init__(self, base_url: str):
+        self.base_url = base_url
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.csrf: str | None = None
+
+    def request(self, method: str, path: str, data=None, headers: dict | None = None):
+        hdrs = dict(headers or {})
+        body = None
+        if data is not None:
+            body = json.dumps(data).encode("utf-8")
+            hdrs.setdefault("Content-Type", "application/json")
+        if method != "GET" and self.csrf:
+            hdrs.setdefault("X-CSRF-Token", self.csrf)
+        req = urllib.request.Request(self.base_url + path, data=body, headers=hdrs, method=method)
+        with self.opener.open(req, timeout=8) as resp:
+            raw = resp.read().decode("utf-8")
+            ctype = resp.headers.get("Content-Type", "")
+            return json.loads(raw) if "application/json" in ctype else raw, resp.headers
+
+    def login(self, name: str, password: str = "Demo12345!"):
+        data, _ = self.request("POST", "/api/login", {"name": name, "password": password})
+        self.csrf = data.get("csrf_token")
+        return data
+
+
+class FullWorkflowIntegrationTests(unittest.TestCase):
+    def _wait_ready(self, base: str):
+        for _ in range(40):
+            try:
+                urllib.request.urlopen(base + "/api/health", timeout=2).read()
+                return
+            except Exception:
+                time.sleep(0.15)
+        raise RuntimeError("Server did not start in time")
+
+    def test_complete_13_step_lifecycle_and_exceptions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = os.path.join(tmp, "int.db")
+            port = 18801
+            base = f"http://127.0.0.1:{port}"
+            env = {
+                **os.environ,
+                "DEMO_MODE": "1",
+                "SEED_DEMO_DATA": "0",
+                "PBKDF2_ITERATIONS": "100000",
+                "KHIDMAT_DB": db_path,
+                "PORT": str(port),
+                "APP_ENV": "test",
+            }
+            proc = subprocess.Popen([sys.executable, "app.py"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                self._wait_ready(base)
+                # Public health & readiness & meta.
+                pub = HttpClient(base)
+                health, _ = pub.request("GET", "/api/health")
+                self.assertTrue(health["ok"])
+                ready, _ = pub.request("GET", "/api/ready")
+                self.assertEqual(ready["schema_version"], 2)
+
+                b, d, a, v = [HttpClient(base) for _ in range(4)]
+                b.login("beneficiary")
+                d.login("donor")
+                a.login("admin")
+                v.login("volunteer")
+
+                # 1. Beneficiary submits request (Roman Urdu).
+                req_res, _ = b.request("POST", "/api/requests", {
+                    "description": "Ghr mein 6 afrad ke liye pakka khana chahiye Korangi mein",
+                    "category": "cooked_meals",
+                    "unit": "meals",
+                    "area": "Korangi",
+                    "quantity": 6,
+                    "household_size": 6,
+                    "urgency": 3,
+                    "language": "roman_ur",
+                })
+                req_id = req_res["id"]
+
+                # 2. Donor submits compatible unexpired donation.
+                now = now_utc()
+                don_res, _ = d.request("POST", "/api/donations", {
+                    "description": "Fresh daal chawal meal boxes",
+                    "category": "cooked_meals",
+                    "unit": "meals",
+                    "area": "Korangi",
+                    "quantity": 10,
+                    "prepared_at": iso_utc(now - timedelta(hours=1)),
+                    "expires_at": iso_utc(now + timedelta(hours=5)),
+                    "pickup_window": "18:00-20:00",
+                })
+                don_id = don_res["id"]
+
+                # 3. AI deterministic fallback analyzes with consent (and blocks without consent).
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    b.request("POST", "/api/ai/analyze", {"description": "khana chahiye"})
+                self.assertEqual(ctx.exception.code, 400)
+                ai_res, _ = b.request("POST", "/api/ai/analyze", {
+                    "consent": True,
+                    "description": "Korangi 6 afrad khana chahiye 0300-5551234",
+                })
+                self.assertEqual(ai_res["source"], "deterministic_fallback")
+                self.assertIn("phone", ai_res["pii_redacted"])
+
+                # 4. Admin reviews request & sees explainable match recommendation.
+                a.request("POST", f"/api/requests/{req_id}/review", {
+                    "decision": "Approved",
+                    "reason": "Verified urgent household need in Korangi.",
+                })
+                matches, _ = a.request("GET", "/api/matches")
+                self.assertEqual(len(matches), 1)
+                self.assertEqual(matches[0]["request"], req_id)
+                self.assertEqual(matches[0]["donation"], don_id)
+                self.assertGreater(matches[0]["score"], 60)
+
+                # 5. Admin approves allocation (with partial test first: 4 of 6).
+                admin_data, _ = a.request("GET", "/api/data")
+                vol_id = admin_data["volunteers"][0]["id"]
+                alloc1, _ = a.request("POST", "/api/allocate", {
+                    "request": req_id,
+                    "donation": don_id,
+                    "volunteer": vol_id,
+                    "quantity": 4,
+                    "reason": "First dispatch batch",
+                    "idempotency_key": "idem-001",
+                })
+                del1_id = alloc1["delivery_id"]
+                self.assertEqual(alloc1["request_status"], "Partially Allocated")
+                self.assertEqual(alloc1["donation_remaining"], 6)
+
+                # Idempotency check blocks replay.
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    a.request("POST", "/api/allocate", {
+                        "request": req_id,
+                        "donation": don_id,
+                        "volunteer": vol_id,
+                        "quantity": 2,
+                        "reason": "Replay",
+                        "idempotency_key": "idem-001",
+                    })
+                self.assertEqual(ctx.exception.code, 409)
+
+                # Second batch completes allocation (remaining 2).
+                alloc2, _ = a.request("POST", "/api/allocate", {
+                    "request": req_id,
+                    "donation": don_id,
+                    "volunteer": vol_id,
+                    "quantity": 2,
+                    "reason": "Final 2 meals",
+                    "idempotency_key": "idem-002",
+                })
+                del2_id = alloc2["delivery_id"]
+                self.assertEqual(alloc2["request_status"], "Assigned")
+                self.assertEqual(alloc2["donation_remaining"], 4)
+
+                # 6-8. Volunteer follows strict transition: Assigned -> Pickup Confirmed -> In Transit -> Delivered.
+                with self.assertRaises(urllib.error.HTTPError):
+                    v.request("POST", f"/api/deliveries/{del1_id}/deliver", {})
+                v.request("POST", f"/api/deliveries/{del1_id}/pickup-confirm", {})
+                with self.assertRaises(urllib.error.HTTPError):
+                    # Cannot skip In Transit!
+                    v.request("POST", f"/api/deliveries/{del1_id}/deliver", {})
+                v.request("POST", f"/api/deliveries/{del1_id}/transit", {})
+                v.request("POST", f"/api/deliveries/{del1_id}/deliver", {})
+
+                # Test exception report + admin cancel & safe restock on del2!
+                v.request("POST", f"/api/deliveries/{del2_id}/issue", {"note": "Recipient temporarily unavailable at gate"})
+                res_cancel, _ = a.request("POST", f"/api/deliveries/{del2_id}/resolve", {
+                    "action": "cancel",
+                    "restock": True,
+                    "note": "Returned sealed warm meals to kitchen stock",
+                })
+                self.assertTrue(res_cancel["restocked"])
+
+                # Donor stock restored from 4 -> 6!
+                donor_after, _ = d.request("GET", "/api/data")
+                self.assertEqual(donor_after["donations"][0]["quantity"], 6)
+                # Donor sees zero beneficiary PII.
+                donor_dels = donor_after["deliveries"]
+                self.assertNotIn("owner", donor_dels[0])
+                self.assertNotIn("description", donor_dels[0])
+
+                # Re-allocate the final 2 meals and deliver completely.
+                alloc3, _ = a.request("POST", "/api/allocate", {
+                    "request": req_id,
+                    "donation": don_id,
+                    "volunteer": vol_id,
+                    "quantity": 2,
+                    "reason": "Re-dispatch completed",
+                })
+                del3_id = alloc3["delivery_id"]
+                v.request("POST", f"/api/deliveries/{del3_id}/pickup-confirm", {})
+                v.request("POST", f"/api/deliveries/{del3_id}/transit", {})
+                v.request("POST", f"/api/deliveries/{del3_id}/deliver", {})
+
+                # 9-13. Verify inventory, beneficiary status, donor impact, analytics & audit CSV.
+                b_after, _ = b.request("GET", "/api/data")
+                self.assertEqual(b_after["requests"][0]["status"], "Delivered")
+                d_after, _ = d.request("GET", "/api/data")
+                self.assertEqual(d_after["donations"][0]["quantity"], 4)
+                self.assertEqual(d_after["analytics"]["total_delivered"], 6)
+                a_after, _ = a.request("GET", "/api/data")
+                self.assertEqual(a_after["analytics"]["completed_deliveries"], 2)
+                self.assertEqual(a_after["analytics"]["fulfillment_rate"], 100.0)
+                self.assertTrue(len(a_after["audit"]) >= 10)
+
+                csv_out, _ = a.request("GET", "/api/audit/export")
+                self.assertIn("allocation.approved", csv_out)
+                self.assertIn("delivery.delivered", csv_out)
+
+                # Online backup check.
+                bk_path = os.path.join(tmp, "backup.db")
+                backup_sqlite_db(db_path, bk_path)
+                self.assertTrue(os.path.exists(bk_path))
+                bk_conn = sqlite3.connect(bk_path)
+                self.assertEqual(bk_conn.execute("SELECT COUNT(*) FROM requests").fetchone()[0], 1)
+                bk_conn.close()
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+    def test_legacy_v5_database_migration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = os.path.join(tmp, "v5.db")
+            c = sqlite3.connect(db_path)
+            c.executescript("""
+                CREATE TABLE users(id INTEGER PRIMARY KEY, name TEXT UNIQUE, role TEXT, password TEXT);
+                CREATE TABLE requests(id INTEGER PRIMARY KEY, owner INTEGER, description TEXT, area TEXT, quantity INTEGER, urgency INTEGER, status TEXT DEFAULT 'Pending');
+                CREATE TABLE donations(id INTEGER PRIMARY KEY, owner INTEGER, description TEXT, area TEXT, quantity INTEGER);
+                CREATE TABLE deliveries(id INTEGER PRIMARY KEY, request_id INTEGER, donation_id INTEGER, volunteer INTEGER, status TEXT DEFAULT 'Assigned');
+                CREATE TABLE audit(id INTEGER PRIMARY KEY, actor INTEGER, event TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
+                INSERT INTO users(id, name, role, password) VALUES(1, 'legacyben', 'beneficiary', 'deadbeef:cafebabe');
+                INSERT INTO requests(id, owner, description, area, quantity, urgency, status) VALUES(1, 1, 'Legacy meals', 'Saddar', 5, 2, 'Pending');
+            """)
+            c.commit()
+            c.close()
+
+            settings = Settings(app_env="test", db_path=db_path, demo_mode=False, seed_demo_data=False)
+            db = Database(db_path)
+            db.init_and_migrate(settings)
+            with db.connect() as conn:
+                row = conn.execute("SELECT ref_code, description, area, status FROM requests WHERE id=1").fetchone()
+                self.assertEqual(row["ref_code"], "REQ-0001")
+                self.assertEqual(row["description"], "Legacy meals")
+                self.assertEqual(row["area"], "Saddar")
+                self.assertEqual(row["status"], "Pending")
+
+    def test_register_and_password_rotation_and_deactivation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = os.path.join(tmp, "auth.db")
+            settings = Settings(app_env="test", db_path=db_path, demo_mode=True, seed_demo_data=False, pbkdf2_iterations=100_000)
+            db = Database(db_path)
+            db.init_and_migrate(settings)
+            svc = KhidmatService(db, settings)
+            router = ApiRouter(svc, settings)
+
+            # Register donor via router (no server socket needed).
+            st, _, body = router.dispatch(
+                "POST", "/api/register",
+                {"content-type": "application/json"},
+                json.dumps({
+                    "name": "newdonor1",
+                    "display_name": "Community Kitchen",
+                    "role": "donor",
+                    "password": "Strong!Password2026",
+                    "service_area": "Malir",
+                }).encode("utf-8"),
+            )
+            self.assertEqual(st, 201)
+            # Attempting to self-register as admin must be rejected!
+            st_adm, _, _ = router.dispatch(
+                "POST", "/api/register",
+                {"content-type": "application/json"},
+                json.dumps({
+                    "name": "eviladmin",
+                    "role": "admin",
+                    "password": "Strong!Password2026",
+                }).encode("utf-8"),
+            )
+            self.assertEqual(st_adm, 400)
+
+            # Health check through router.
+            st_h, hdrs_h, _ = router.dispatch("GET", "/api/health", {}, b"")
+            self.assertEqual(st_h, 200)
+            hdr_map = {k.lower(): v for k, v in hdrs_h}
+            self.assertNotIn("unsafe-inline", hdr_map["content-security-policy"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,50 @@
+# Devpost Submission Package — Khidmat AI
+
+- **Project Name:** Khidmat AI
+- **Tagline:** Human-supervised welfare operations platform connecting Karachi households, donors, volunteers, and operators with explainable allocation and privacy-first multilingual AI.
+- **Challenge Track:** Khidmat — Food and Welfare (CodeStorm Karachi)
+
+## Inspiration
+In Karachi, community kitchens, donors, and welfare networks distribute thousands of meals and ration packs daily, yet fragmented spreadsheets and messaging threads make coordination fragile — causing expired cooked meals, duplicated requests, delayed dispatch to urgent families, and limited auditability. We built **Khidmat AI** to explore a calm, dignified, human-centered operational platform tailored to these workflows (*independent prototype; not officially endorsed by or affiliated with Saylani Welfare International Trust*).
+
+## What It Does
+Khidmat AI provides four role-based portals on one cohesive platform:
+- **Admin Operations Command Center:** Request review queue with recorded reasons, duplicate alerts, explainable 0–100 allocation review, food-safety inventory monitoring, exception resolution (reassign or cancel with safe restock), real DB-derived analytics, audit CSV export, and user management.
+- **Donor Portal:** Offer multi-category donations with preparation/expiry metadata, automatic expired-stock blocking, stock progress bars, and anonymized delivery confirmations.
+- **Beneficiary Portal:** Simple, dignified request submission in **English**, **Roman Urdu**, and **Urdu (full RTL)** with explicit AI consent, transparent status stepper, decision explanations, handover codes, and edit/withdraw controls.
+- **Volunteer Portal:** Field-ready pickup and delivery cards enforcing `Assigned -> Pickup Confirmed -> In Transit -> Delivered` plus operational issue reporting.
+
+## How It Works & How We Built It
+- **Backend:** Modular Python 3.10+ standard library (`khidmat/`) with zero mandatory runtime dependencies, plus a PEP 3333 WSGI adapter (`gunicorn`) for containerized Linux deployment.
+- **Database:** SQLite in WAL mode with foreign keys, CHECK constraints, indexes, `BEGIN IMMEDIATE` atomic stock transactions, versioned V5->V2 migration, and hot online backups.
+- **Allocation Engine:** Deterministic, auditable 6-factor scoring (urgency, wait time, household need, category match, Karachi town adjacency, and FEFO expiry). Zero protected attributes are used. Supports partial fulfillment and prevents negative stock or race-condition double allocation.
+- **AI Integration:** Optional Google Gemini REST (`gemini-2.5-flash`) with `x-goog-api-key` header, `systemInstruction`, strict JSON `responseSchema`, timeout/retry handling, prompt-injection neutralization, mandatory consent, Pakistani PII redaction (CNIC, phone, email, address, name phrases), and an EN/Urdu/Roman-Urdu deterministic fallback.
+- **Frontend:** Custom editorial humanitarian design system (deep forest emerald, warm ivory, heritage gold), zero-CDN inline SVG icons and charts, strict CSP without `'unsafe-inline'`, full Urdu RTL support, responsive from `360×800` to `1920×1080`.
+- **Security & Testing:** PBKDF2-SHA256 (600,000 iterations), hashed server-side sessions, CSRF tokens, rate limiting & account lockout, RBAC/IDOR checks, CSV formula neutralization, 28 automated tests (unit, mocked Gemini, integration, security/concurrency) passing in standard and `-O` mode, plus Chromium E2E across all 4 portals and 6 viewports with zero JS/CSP errors.
+
+## Challenges We Encountered
+- Enforcing strict `Content-Security-Policy` (`script-src 'self'; style-src 'self'`) without `'unsafe-inline'` required refactoring all dynamic bar widths to CSSOM hydration and avoiding inline SVG/event handlers.
+- Making SQLite safe under concurrent multi-threaded allocation requests required switching to explicit `isolation_level=None` with `BEGIN IMMEDIATE` and conditional atomic stock decrements.
+- Ensuring clean Urdu RTL layout alongside mixed English/Roman-Urdu request text required `dir="auto"` isolation on content blocks and mirrored navigation indicators.
+- Visually inspecting actual Chromium screenshots caught oversized unstyled SVG icons and a subtle mobile table grid overflow (`min-width: 0`) that unit tests alone could never have detected.
+
+## Accomplishments & What We Learned
+- Delivered a complete, working, zero-dependency, security-hardened 4-portal operations platform backed by automated tests and real Chromium visual verification across 6 viewports.
+- Learned how powerful honest UX transparency is for humanitarian AI: clearly distinguishing `Live Gemini` vs `Deterministic Fallback`, showing exact PII types redacted, and never letting AI autonomously deny help.
+
+## Future Roadmap
+- Live Gemini API evaluation using consented synthetic Karachi transcripts.
+- SMS/WhatsApp handover notifications and offline-first PWA sync for low-bandwidth volunteers.
+- Optional PostgreSQL adapter for multi-hub horizontal scaling.
+- Independent third-party security assessment and Urdu screen-reader usability testing with welfare practitioners.
+
+## Technology Stack
+Python 3.12 · SQLite (WAL) · HTML5 · CSS3 · Vanilla JavaScript · SVG Data Visualizations · Google Gemini REST API (`gemini-2.5-flash`, optional) · Gunicorn · Docker · GitHub Actions · Playwright
+
+## Links & Media *(Update manually before submitting)*
+- **GitHub Repository URL:** *(pending user publication — local Git repo ready)*
+- **Live Deployment URL:** *(not yet deployed)*
+- **Demo Video URL:** *(pending manual recording using `DEMO.md`)*
+- **Actual Screenshots:** Included in `screenshots/` (`01-login-desktop.png` through `14-beneficiary-mobile-360.png`).
+
+*(All shown metrics and screenshots use synthetic demonstration data. No real-world field adoption, partnerships, or beneficiary counts are claimed.)*
