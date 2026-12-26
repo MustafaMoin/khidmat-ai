@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.0.3 — 2026-12-27 (GitHub Published & Vercel Ready)
+### Added
+- Published repository to `https://github.com/MustafaMoin/khidmat-ai` (`main` branch).
+- Added Vercel serverless WSGI adapter (`api/index.py`), `vercel.json` (`includeFiles: "{khidmat,static}/**"`), and comment-only `requirements.txt` (zero mandatory dependencies).
+- Added `test_vercel_wsgi_entrypoint_serves_app_and_assets` verifying `/`, `/css/app.css`, `/api/meta`, strict CSP, and HTTPS `Secure` login cookies via `api.index:app`.
+
 ## 6.0.2 — 2026-12-27 (Humanized Copy, Simplified Signup & Live Browser QA)
 ### Added
 - Zero-dependency `.env` loader (`load_dotenv_file()` in `khidmat/config.py`) so saving `GEMINI_API_KEY=...` in local `.env` works automatically without installing `python-dotenv` (explicit environment variables always take precedence; skipped when `APP_ENV=test`).

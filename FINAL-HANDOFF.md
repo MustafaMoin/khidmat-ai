@@ -12,8 +12,8 @@ Khidmat AI has been upgraded from the V5 single-file prototype into a modular, s
 ## Remaining External Items (Only External Credentials/Infrastructure)
 1. **Live Google Gemini API verification**: Supply `GEMINI_API_KEY` locally and test a consented synthetic request. *(Deterministic fallback and mocked Gemini REST protocol are already verified.)*
 2. **Docker build execution**: Start Docker Desktop/Engine and run `docker compose up --build` (or push to GitHub Actions).
-3. **GitHub remote publication**: Create a repository on GitHub, run `git remote add origin <url> && git push -u origin main`.
-4. **Public HTTPS deployment**: Choose a host (e.g., Render, Fly.io, Railway, or Linux VPS with Caddy/Nginx), set `APP_ENV=production`, `DEMO_MODE=0`, `SECURE_COOKIE=1`, `ADMIN_PASSWORD=...`, `ALLOWED_HOSTS=...`, and verify `/api/ready`.
+3. **GitHub remote publication**: DONE (`https://github.com/MustafaMoin/khidmat-ai`, branch `main`).
+4. **Vercel deployment**: Open https://vercel.com/new, import `MustafaMoin/khidmat-ai`, optionally add `GEMINI_API_KEY` in Environment Variables, and click **Deploy** (`vercel.json` and `api/index.py` are ready; note `/tmp/khidmat.db` is ephemeral for demo preview — use Docker/VPS for persistent real records).
 5. **Devpost upload**: Upload `demo/khidmat-ai-demo.mp4` (or record a narrated version using `DEMO.md`), fill repository/deployment/video URLs in `SUBMISSION.md`, and submit manually.
 6. **Pre-pilot governance**: Complete independent security review and manual Urdu screen-reader (NVDA/VoiceOver) usability testing before onboarding real beneficiaries.
 

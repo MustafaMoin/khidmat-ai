@@ -309,6 +309,74 @@ class FullWorkflowIntegrationTests(unittest.TestCase):
             hdr_map = {k.lower(): v for k, v in hdrs_h}
             self.assertNotIn("unsafe-inline", hdr_map["content-security-policy"])
 
+    def test_vercel_wsgi_entrypoint_serves_app_and_assets(self):
+        import io
+        import importlib
+        from wsgiref.util import setup_testing_defaults
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vdb = os.path.join(tmp, "vercel_smoke.db")
+            old_env = {k: os.environ.get(k) for k in ("VERCEL", "KHIDMAT_DB", "APP_ENV", "DEMO_MODE", "SEED_DEMO_DATA", "SECURE_COOKIE")}
+            os.environ["VERCEL"] = "1"
+            os.environ["KHIDMAT_DB"] = vdb
+            os.environ["APP_ENV"] = "staging"
+            os.environ["DEMO_MODE"] = "1"
+            os.environ["SEED_DEMO_DATA"] = "1"
+            os.environ["SECURE_COOKIE"] = "1"
+            try:
+                sys.modules.pop("khidmat.wsgi", None)
+                sys.modules.pop("api.index", None)
+                mod = importlib.import_module("api.index")
+                self.assertTrue(callable(mod.app))
+
+                def call_wsgi(method: str, path: str, body: bytes = b"") -> tuple[str, dict, bytes]:
+                    env = {
+                        "REQUEST_METHOD": method,
+                        "PATH_INFO": path,
+                        "QUERY_STRING": "",
+                        "CONTENT_LENGTH": str(len(body)),
+                        "CONTENT_TYPE": "application/json" if body else "",
+                        "wsgi.input": io.BytesIO(body),
+                        "HTTP_HOST": "khidmat-ai.vercel.app",
+                    }
+                    setup_testing_defaults(env)
+                    env["PATH_INFO"] = path
+                    env["HTTP_HOST"] = "khidmat-ai.vercel.app"
+                    captured = {}
+                    def start_response(status, headers):
+                        captured["status"] = status
+                        captured["headers"] = {k.lower(): v for k, v in headers}
+                    chunks = b"".join(mod.app(env, start_response))
+                    return captured["status"], captured["headers"], chunks
+
+                st_root, h_root, b_root = call_wsgi("GET", "/")
+                self.assertTrue(st_root.startswith("200"))
+                self.assertIn("Khidmat AI", b_root.decode("utf-8"))
+                self.assertNotIn("unsafe-inline", h_root["content-security-policy"])
+
+                st_css, h_css, _ = call_wsgi("GET", "/css/app.css")
+                self.assertTrue(st_css.startswith("200"))
+                self.assertIn("text/css", h_css["content-type"])
+
+                st_meta, _, b_meta = call_wsgi("GET", "/api/meta")
+                self.assertTrue(st_meta.startswith("200"))
+                self.assertTrue(json.loads(b_meta.decode("utf-8"))["demo_mode"])
+
+                st_login, h_login, _ = call_wsgi(
+                    "POST", "/api/login",
+                    json.dumps({"name": "admin", "password": "Demo12345!"}).encode("utf-8"),
+                )
+                self.assertTrue(st_login.startswith("200"))
+                self.assertIn("Secure", h_login["set-cookie"])
+            finally:
+                for k, v in old_env.items():
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+                sys.modules.pop("api.index", None)
+                sys.modules.pop("khidmat.wsgi", None)
+
 
 if __name__ == "__main__":
     unittest.main()

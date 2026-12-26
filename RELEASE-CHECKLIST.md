@@ -42,8 +42,8 @@ Status Legend:
 - [ ] `IMPLEMENTED BUT NOT LIVE-VERIFIED` — `Dockerfile` & `docker-compose.yml` image build (Docker daemon not running in this environment)
 - [x] `COMPLETE AND VERIFIED` — Full documentation suite (17 Markdown docs + 14 actual Chromium screenshots + `DEMO.md` + `SUBMISSION.md`)
 - [x] `COMPLETE AND VERIFIED` — Local Git repository initialized with clean commit and verified release ZIP archive
-- [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Push to remote GitHub repository (no remote URL / credentials configured)
-- [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Live public HTTPS deployment (no hosting target/credentials configured)
+- [x] `COMPLETE AND VERIFIED` — Published to GitHub repository (`https://github.com/MustafaMoin/khidmat-ai`, `main` branch pushed)
+- [ ] `IMPLEMENTED BUT NOT LIVE-VERIFIED` — Live Vercel deployment (`vercel.json` + `api/index.py` verified via WSGI smoke test; awaiting Vercel project import/deploy click)
 - [x] `COMPLETE AND VERIFIED` — Clean isolated Python venv verification (zero third-party runtime packages; `/api/health`, `/api/ready`, schema v2), asset budget (41.9 KB gzip), and local latency benchmark (13–18 ms p50)
 - [x] `COMPLETE AND VERIFIED` — Actual captioned H.264 demo video recorded from live Chromium app (`demo/khidmat-ai-demo.mp4`, 38.2s, humanized UI & captions)
 - [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Upload demo video to external host (YouTube/Vimeo) and paste URL in `SUBMISSION.md`

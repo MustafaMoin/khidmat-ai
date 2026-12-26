@@ -1,0 +1,2 @@
+# Khidmat AI uses Python standard library only (zero third-party runtime dependencies).
+# Gunicorn for Linux/Docker deployments is in requirements-prod.txt.

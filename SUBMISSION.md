@@ -42,8 +42,8 @@ Khidmat AI provides four role-based portals on one cohesive platform:
 Python 3.12 · SQLite (WAL) · HTML5 · CSS3 · Vanilla JavaScript · SVG Data Visualizations · Google Gemini REST API (`gemini-2.5-flash`, optional) · Gunicorn · Docker · GitHub Actions · Playwright
 
 ## Links & Media *(Update manually before submitting)*
-- **GitHub Repository URL:** *(pending user publication — local Git repo ready)*
-- **Live Deployment URL:** *(not yet deployed)*
+- **GitHub Repository URL:** https://github.com/MustafaMoin/khidmat-ai
+- **Live Deployment URL:** *(Vercel config ready — import repo on Vercel Dashboard and paste deployed `.vercel.app` URL here)*
 - **Demo Video File:** Included locally at `demo/khidmat-ai-demo.mp4` (38.2s captioned H.264 walkthrough recorded from the live app, 0.88 MB — ready to upload to YouTube/Vimeo/Devpost; add hosted video URL before submitting)
 - **Actual Screenshots:** Included in `screenshots/` (`01-login-desktop.png` through `14-beneficiary-mobile-360.png`).
 

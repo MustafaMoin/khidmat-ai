@@ -20,7 +20,7 @@ def create_app() -> tuple[Callable, ApiRouter]:
 
     def wsgi_app(environ: dict, start_response: Callable) -> Iterable[bytes]:
         method = environ.get("REQUEST_METHOD", "GET").upper()
-        path = environ.get("PATH_INFO", "/")
+        path = environ.get("PATH_INFO") or "/"
         qs = environ.get("QUERY_STRING", "")
         raw_path = f"{path}?{qs}" if qs else path
 

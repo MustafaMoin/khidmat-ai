@@ -48,6 +48,18 @@ gunicorn --workers 2 --threads 4 --bind 127.0.0.1:8000 khidmat.wsgi:application
 ```
 Terminate TLS (HTTPS) in Caddy or Nginx and forward `Host`, `X-Forwarded-For`, and `X-Forwarded-Proto`.
 
+## Option 4 — Vercel (Serverless Hackathon Preview)
+
+Included files: `vercel.json`, `api/index.py`, and `requirements.txt` (zero mandatory dependencies).
+
+1. Import **`https://github.com/MustafaMoin/khidmat-ai`** in Vercel Dashboard (**Add New > Project**).
+2. Vercel detects `api/index.py` (WSGI `app`) and `vercel.json` automatically; click **Deploy**.
+3. Optional Environment Variables (**Project Settings > Environment Variables**):
+   - `GEMINI_API_KEY=<your-key>` (for live Gemini summaries; omit for local summary fallback)
+   - `GEMINI_MODEL=gemini-2.5-flash`
+
+> **Persistence caveat:** Vercel serverless functions have a read-only filesystem except `/tmp`. On Vercel (`VERCEL=1`), SQLite defaults to `/tmp/khidmat.db` with `APP_ENV=staging`, `DEMO_MODE=1`, `SEED_DEMO_DATA=1`, and `SECURE_COOKIE=1` for preview demos. Data resets on cold starts. For durable production welfare records, deploy Option 2 (Docker/VPS with persistent `/data` volume) or connect PostgreSQL.
+
 ## Operational CLI Commands
 ```bash
 # Initialize or migrate database only
