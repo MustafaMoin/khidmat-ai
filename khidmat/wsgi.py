@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from http import HTTPStatus
 from typing import Callable, Iterable
 
@@ -13,7 +14,11 @@ from .service import KhidmatService
 
 def create_app() -> tuple[Callable, ApiRouter]:
     settings = load_settings()
-    database = Database(settings.db_path)
+    if settings.is_production and os.getenv("DATABASE_URL"):
+        from .postgres import PostgresDatabase
+        database = PostgresDatabase(os.environ["DATABASE_URL"])
+    else:
+        database = Database(settings.db_path)
     database.init_and_migrate(settings)
     service = KhidmatService(database, settings)
     router = ApiRouter(service, settings)

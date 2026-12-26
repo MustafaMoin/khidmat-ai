@@ -185,7 +185,16 @@ class FullWorkflowIntegrationTests(unittest.TestCase):
                     # Cannot skip In Transit!
                     v.request("POST", f"/api/deliveries/{del1_id}/deliver", {})
                 v.request("POST", f"/api/deliveries/{del1_id}/transit", {})
-                v.request("POST", f"/api/deliveries/{del1_id}/deliver", {})
+                tasks, _ = v.request("GET", "/api/data")
+                self.assertTrue(all("handover_code" not in item for item in tasks["deliveries"]))
+                for attempt in ({}, {"handover_code": "KH-000000"}):
+                    with self.assertRaises(urllib.error.HTTPError) as err:
+                        v.request("POST", f"/api/deliveries/{del1_id}/deliver", attempt)
+                    self.assertEqual(err.exception.code, 400)
+                def code_for(delivery_id):
+                    own, _ = b.request("GET", "/api/data")
+                    return next(d["handover_code"] for d in own["deliveries"] if d["id"] == delivery_id)
+                v.request("POST", f"/api/deliveries/{del1_id}/deliver", {"handover_code": code_for(del1_id)})
 
                 # Test exception report + admin cancel & safe restock on del2!
                 v.request("POST", f"/api/deliveries/{del2_id}/issue", {"note": "Recipient temporarily unavailable at gate"})
@@ -215,7 +224,7 @@ class FullWorkflowIntegrationTests(unittest.TestCase):
                 del3_id = alloc3["delivery_id"]
                 v.request("POST", f"/api/deliveries/{del3_id}/pickup-confirm", {})
                 v.request("POST", f"/api/deliveries/{del3_id}/transit", {})
-                v.request("POST", f"/api/deliveries/{del3_id}/deliver", {})
+                v.request("POST", f"/api/deliveries/{del3_id}/deliver", {"handover_code": code_for(del3_id)})
 
                 # 9-13. Verify inventory, beneficiary status, donor impact, analytics & audit CSV.
                 b_after, _ = b.request("GET", "/api/data")
@@ -316,7 +325,7 @@ class FullWorkflowIntegrationTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             vdb = os.path.join(tmp, "vercel_smoke.db")
-            old_env = {k: os.environ.get(k) for k in ("VERCEL", "KHIDMAT_DB", "APP_ENV", "DEMO_MODE", "SEED_DEMO_DATA", "SECURE_COOKIE")}
+            old_env = {k: os.environ.get(k) for k in ("VERCEL", "ADMIN_PASSWORD", "DATABASE_URL", "SKIP_DOTENV", "TRUST_PROXY", "KHIDMAT_DB", "APP_ENV", "DEMO_MODE", "SEED_DEMO_DATA", "SECURE_COOKIE")}
             os.environ["VERCEL"] = "1"
             os.environ["KHIDMAT_DB"] = vdb
             os.environ["APP_ENV"] = "staging"
@@ -326,6 +335,14 @@ class FullWorkflowIntegrationTests(unittest.TestCase):
             try:
                 sys.modules.pop("khidmat.wsgi", None)
                 sys.modules.pop("api.index", None)
+                os.environ.pop("DATABASE_URL", None)
+                with self.assertRaisesRegex(RuntimeError, "DATABASE_URL"):
+                    importlib.import_module("api.index")
+                self.assertEqual(os.environ["DEMO_MODE"], "0")
+                self.assertEqual(os.environ["SEED_DEMO_DATA"], "0")
+                # Exercise the same rewrite middleware locally with private SQLite credentials.
+                os.environ.pop("VERCEL")
+                os.environ["ADMIN_PASSWORD"] = "LocalSmoke!2026"
                 mod = importlib.import_module("api.index")
                 self.assertTrue(callable(mod.app))
 
@@ -360,11 +377,11 @@ class FullWorkflowIntegrationTests(unittest.TestCase):
 
                 st_meta, _, b_meta = call_wsgi("GET", "/api/meta")
                 self.assertTrue(st_meta.startswith("200"))
-                self.assertTrue(json.loads(b_meta.decode("utf-8"))["demo_mode"])
+                self.assertFalse(json.loads(b_meta.decode("utf-8"))["demo_mode"])
 
                 st_login, h_login, _ = call_wsgi(
                     "POST", "/api/login",
-                    json.dumps({"name": "admin", "password": "Demo12345!"}).encode("utf-8"),
+                    json.dumps({"name": "admin", "password": "LocalSmoke!2026"}).encode("utf-8"),
                 )
                 self.assertTrue(st_login.startswith("200"))
                 self.assertIn("Secure", h_login["set-cookie"])

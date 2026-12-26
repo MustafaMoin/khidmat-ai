@@ -172,7 +172,7 @@ def main() -> int:
 
                 # Also verify keyboard Escape closes modal cleanly.
                 page.locator('[data-nav="requests"]').click()
-                page.locator("[data-ai-req]").first.click()
+                page.locator("[data-review-req]").first.click()
                 page.locator("#modal-root .modal-card").wait_for(state="visible")
                 page.keyboard.press("Escape")
                 assert page.locator("#modal-root").is_hidden()
@@ -227,7 +227,15 @@ def main() -> int:
                     page.locator('[data-step="transit"]').first.click()
                     page.locator(".toast.success").first.wait_for(state="visible", timeout=5000)
                 if page.locator('[data-step="deliver"]').count() > 0:
-                    page.locator('[data-step="deliver"]').first.click()
+                    import sqlite3
+                    button = page.locator('[data-step="deliver"]').first
+                    delivery_id = button.get_attribute("data-id")
+                    with sqlite3.connect(env["KHIDMAT_DB"]) as db:
+                        code = db.execute("SELECT handover_code FROM deliveries WHERE id=?", (delivery_id,)).fetchone()[0]
+                    db.close()
+                    page.locator(f"#code-{delivery_id}").fill(code)
+                    button.click()
+                    page.locator(f"#code-{delivery_id}").wait_for(state="detached")
                     page.locator(".toast.success").first.wait_for(state="visible", timeout=5000)
 
                 # Print concise summary.

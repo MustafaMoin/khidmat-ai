@@ -466,6 +466,8 @@ class KhidmatService:
                            ORDER BY dl.created_at DESC, dl.id DESC"""
                     ).fetchall()
                 ]
+                for delivery in deliveries:
+                    delivery.pop("handover_code", None)
                 volunteers = [
                     dict(v) for v in conn.execute(
                         """SELECT u.id, u.name, u.display_name, u.service_area, u.is_active,
@@ -542,7 +544,7 @@ class KhidmatService:
                         """SELECT dl.id, dl.ref_code, dl.request_id, dl.donation_id, r.ref_code AS request_ref,
                                   dn.ref_code AS donation_ref, r.category, r.unit,
                                   dn.area AS pickup_area, dn.pickup_window, dn.handling_notes,
-                                  r.area AS dropoff_area, dl.quantity, dl.handover_code,
+                                  r.area AS dropoff_area, dl.quantity, dn.expires_at,
                                   dl.pickup_instructions, dl.status, dl.pickup_confirmed_at,
                                   dl.in_transit_at, dl.delivered_at, dl.issue_note, dl.resolution_note,
                                   dl.created_at, dl.updated_at
@@ -616,6 +618,8 @@ class KhidmatService:
         ai_summary = clean_text(data.get("ai_summary"), 500, "ai_summary", required=False)
         ai_source = clean_text(data.get("ai_source"), 40, "ai_source", required=False)
 
+        if not ai_consent:
+            ai_summary = ai_source = ""
         now_str = iso_utc()
         with self.db.transaction() as conn:
             open_rows = [
@@ -695,7 +699,7 @@ class KhidmatService:
 
             conn.execute(
                 """UPDATE requests SET description = ?, area = ?, quantity = ?, urgency = ?,
-                       household_size = ?, context_note = ?, status = ?, updated_at = ?
+                       household_size = ?, context_note = ?, status = ?, ai_consent = 0, ai_summary = NULL, ai_source = NULL, updated_at = ?
                    WHERE id = ?""",
                 (desc, area, quantity, urgency, household_size, context_note, next_status, now_str, req_id),
             )
@@ -747,6 +751,8 @@ class KhidmatService:
         unit = clean_unit(data.get("unit"), default="meals" if category == "cooked_meals" else "packs")
         pickup_window = clean_text(data.get("pickup_window"), 120, "pickup_window", required=False)
         handling_notes = clean_text(data.get("handling_notes"), 300, "handling_notes", required=False, allow_newlines=True)
+        if self.settings.is_production and category in ("cooked_meals", "baby_nutrition") and not data.get("expires_at"):
+            raise ValidationError("Please specify when perishable items expire.", field_name="expires_at")
         prepared_at, expires_at = validate_food_safety(
             category, data.get("prepared_at"), data.get("expires_at"), require_future_expiry=True
         )
@@ -961,6 +967,7 @@ class KhidmatService:
         session: dict[str, Any],
         delivery_id: int,
         target_status: str,
+        handover_code: str = "",
         note: str = "",
         ip_address: str = "",
     ) -> dict[str, Any]:
@@ -976,6 +983,17 @@ class KhidmatService:
                     f"Cannot change delivery status from '{current}' to '{target_status}'.",
                     status_code=400, code="invalid_transition",
                 )
+
+            if target_status != "Failed":
+                stock = conn.execute("SELECT expires_at FROM donations WHERE id = ?", (dl["donation_id"],)).fetchone()
+                if not stock or is_expired(stock["expires_at"]):
+                    raise AppError("This donation has expired. Stop and report an issue.", status_code=409)
+            if target_status == "Delivered":
+                supplied = str(handover_code).strip().upper()
+                if supplied.isdigit():
+                    supplied = "KH-" + supplied
+                if not supplied or supplied != dl["handover_code"]:
+                    raise AppError("Ask the recipient for the correct handover code.", status_code=400, code="invalid_handover")
 
             ts_col = {
                 "Pickup Confirmed": "pickup_confirmed_at",
@@ -1040,8 +1058,8 @@ class KhidmatService:
     def start_transit(self, session: dict[str, Any], delivery_id: int, ip_address: str = "") -> dict[str, Any]:
         return self._transition_delivery(session, delivery_id, "In Transit", ip_address=ip_address)
 
-    def complete_delivery(self, session: dict[str, Any], delivery_id: int, ip_address: str = "") -> dict[str, Any]:
-        return self._transition_delivery(session, delivery_id, "Delivered", ip_address=ip_address)
+    def complete_delivery(self, session: dict[str, Any], delivery_id: int, ip_address: str = "", handover_code: str = "") -> dict[str, Any]:
+        return self._transition_delivery(session, delivery_id, "Delivered", ip_address=ip_address, handover_code=handover_code)
 
     def report_delivery_issue(self, session: dict[str, Any], delivery_id: int, payload: dict[str, Any], ip_address: str = "") -> dict[str, Any]:
         data = require_dict(payload)
@@ -1127,6 +1145,12 @@ class KhidmatService:
         cat_hint = clean_text(data.get("category"), 40, "category", required=False)
 
         with self.db.connect() as conn:
+            if session["role"] == "admin":
+                request_id = clean_int(data.get("request_id"), "request_id", maximum=10_000_000)
+                record = conn.execute("SELECT * FROM requests WHERE id = ?", (request_id,)).fetchone()
+                if not record or not record["ai_consent"] or record["status"] == "Withdrawn":
+                    raise AppError("The household did not authorize this summary.", status_code=403)
+                desc, area_hint, cat_hint = record["description"], record["area"], record["category"]
             open_reqs = [
                 dict(r) for r in conn.execute(
                     "SELECT id, ref_code, owner, description, area, category, status FROM requests WHERE status NOT IN ('Delivered', 'Rejected', 'Withdrawn')"

@@ -1,3 +1,5 @@
+> **December 27 release update** — Vercel production now runs on Neon PostgreSQL with private admin access and fixture accounts disabled. Earlier preview details below are historical. The delivery endpoint requires the recipient’s `handover_code`. See the [current walkthrough](demo/Khidmat-AI-Karachi.mp4) and [README](README.md).
+
 # Final Release Handoff — Khidmat AI v6.0.4
 
 Khidmat AI has been upgraded from the V5 single-file prototype into a modular, security-hardened, multi-portal welfare operations platform ready for local hackathon demonstration, GitHub publication, and containerized production deployment (once external credentials/hosting are supplied).

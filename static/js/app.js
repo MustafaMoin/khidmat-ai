@@ -753,6 +753,7 @@
       title: `Review ${req.ref_code}`,
       bodyHtml: `
         <p class="small muted">${esc(req.description)}</p>
+        ${req.context_note ? `<p class="small">${esc(req.context_note)}</p>` : ""}
         <form id="review-form">
           <div class="field">
             <label for="rev-decision">Administrative decision</label>
@@ -813,6 +814,7 @@
           try {
             const res = await api.post("/api/ai/analyze", {
               consent: true,
+              request_id: req.id,
               description: req.description,
               area: req.area,
               category: req.category,
@@ -909,6 +911,7 @@
                 <div class="field"><label for="mr-${idx}">Approval Reason</label>
                   <input id="mr-${idx}" name="reason" type="text" maxlength="300" required value="Approved (score ${m.score})">
                 </div>
+                <div class="field"><label for="route-${idx}">Pickup and meeting points</label><input id="route-${idx}" name="pickup_instructions" maxlength="300" placeholder="Public landmarks only"></div>
                 <button type="submit" class="btn btn-primary btn-block" ${!volunteers.length ? "disabled" : ""}>${icon("check")} Approve & Dispatch</button>
               </form>
             </article>`).join("")
@@ -932,6 +935,7 @@
               </div>
               <div class="form-grid">
                 <div class="field"><label for="ma-qty">Quantity (optional partial)</label><input id="ma-qty" name="quantity" type="number" min="1" max="10000" placeholder="Leave blank for max compatible"></div>
+                <div class="field"><label for="ma-route">Pickup and meeting points</label><input id="ma-route" name="pickup_instructions" maxlength="300" placeholder="Public landmarks only"></div>
                 <div class="field"><label for="ma-reason">Approval reason</label><input id="ma-reason" name="reason" type="text" required minlength="3" placeholder="Verified compatibility & food safety"></div>
               </div>
               <button type="submit" class="btn btn-primary">${icon("check")} Approve Manual Allocation</button>
@@ -952,6 +956,7 @@
             volunteer: Number(fd.get("volunteer")),
             quantity: Number(fd.get("quantity")),
             reason: fd.get("reason"),
+            pickup_instructions: fd.get("pickup_instructions"),
             idempotency_key: makeIdempotencyKey(),
           });
           ui.toast("Allocation approved and dispatched to volunteer.", "success");
@@ -976,6 +981,7 @@
             donation: Number(fd.get("donation")),
             volunteer: Number(fd.get("volunteer")),
             reason: fd.get("reason"),
+            pickup_instructions: fd.get("pickup_instructions"),
             idempotency_key: makeIdempotencyKey(),
           };
           if (fd.get("quantity")) payload.quantity = Number(fd.get("quantity"));
@@ -1107,7 +1113,7 @@
               <tbody>
                 ${pg.items.map((dl) => `
                   <tr>
-                    <td class="mono cell-primary">${esc(dl.ref_code)}<span class="cell-meta">Code: ${esc(dl.handover_code)}</span></td>
+                    <td class="mono cell-primary">${esc(dl.ref_code)}</td>
                     <td class="small">${esc(dl.donation_ref)} to ${esc(dl.request_ref)}<span class="cell-meta">${dl.quantity} ${esc(dl.unit)}, ${esc(catLabel(dl.category))}</span></td>
                     <td class="small">${esc(dl.donation_area)} to ${esc(dl.request_area)}</td>
                     <td class="small">${esc(dl.volunteer_name)}</td>
@@ -1390,8 +1396,8 @@
             <div class="field"><label for="dn-win">Pickup window</label><input id="dn-win" name="pickup_window" type="text" maxlength="120" placeholder="e.g. Today 18:00 - 21:00 PKT"></div>
           </div>
           <div class="form-grid">
-            <div class="field"><label for="dn-prep">Prepared at (optional UTC/local)</label><input id="dn-prep" name="prepared_at" type="datetime-local"></div>
-            <div class="field"><label for="dn-exp">Expiry / Safe-until (blocks expired stock)</label><input id="dn-exp" name="expires_at" type="datetime-local"></div>
+            <div class="field"><label for="dn-prep">Prepared at (local time)</label><input id="dn-prep" name="prepared_at" type="datetime-local"></div>
+            <div class="field"><label for="dn-exp">Safe until (required for perishables)</label><input id="dn-exp" name="expires_at" type="datetime-local"></div>
           </div>
           <div class="field"><label for="dn-notes">Special handling instructions</label><textarea id="dn-notes" name="handling_notes" maxlength="300" placeholder="Keep insulated, check seal before dispatch, allergens if any..."></textarea></div>
           <button type="submit" class="btn btn-primary btn-lg">${icon("check")} Submit Donation Offer</button>
@@ -1420,6 +1426,9 @@
         const payload = {};
         fd.forEach((val, key) => { if (String(val).trim() !== "") payload[key] = val; });
         payload.quantity = Number(payload.quantity);
+        for (const key of ["prepared_at", "expires_at"]) {
+          if (payload[key]) payload[key] = new Date(payload[key]).toISOString();
+        }
         await api.post("/api/donations", payload);
         ui.toast("Donation added to available inventory.", "success");
         state.view = "donations";
@@ -1490,6 +1499,11 @@
     </div>`;
   }
 
+  function recipientCodes(request) {
+    return state.data.deliveries.filter(d => d.request_id === request.id && ["Assigned", "Pickup Confirmed", "In Transit"].includes(d.status))
+      .map(d => `<div class="inline-alert success mb-0">${icon("key")}<span><bdi>${esc(d.ref_code)} · ${d.quantity} ${esc(d.unit)}</bdi><br>${esc(t("ben.handoverPrompt"))} <bdi class="mono"><strong>${esc(d.handover_code)}</strong></bdi></span></div>`).join("");
+  }
+
   function renderBenOverview(root) {
     const reqs = state.data.requests || [];
     const active = reqs.filter((r) => !["Delivered", "Rejected", "Withdrawn"].includes(r.status)).length;
@@ -1517,7 +1531,7 @@
               </div>
               <p class="small mb-0">${esc(r.description)}</p>
               ${renderStepper(r.status)}
-              ${r.handover_code ? `<div class="inline-alert success mb-0">${icon("key")}<span>${esc(t("ben.handoverPrompt"))} <bdi class="mono"><strong>${esc(r.handover_code)}</strong></bdi></span></div>` : ""}
+              ${recipientCodes(r)}
               ${r.review_reason ? `<div class="small muted"><strong>${esc(t("ben.decisionLabel"))}</strong> <bdi>${esc(r.review_reason)}</bdi></div>` : ""}
             </article>`).join("")
           : ui.emptyState(t("ben.noRequests"), t("ben.noRequestsSub"))}
@@ -1582,6 +1596,13 @@
       if (u) document.getElementById("rq-unit").value = u;
     };
 
+    const clearSummary = () => {
+      state.lastAiResult = null;
+      document.getElementById("ai-preview-area").innerHTML = "";
+    };
+    clearSummary();
+    document.getElementById("rq-desc").oninput = clearSummary;
+    document.getElementById("rq-consent").onchange = clearSummary;
     document.getElementById("ben-ai-btn").onclick = async (ev) => {
       const consent = document.getElementById("rq-consent").checked;
       const desc = document.getElementById("rq-desc").value.trim();
@@ -1601,6 +1622,7 @@
           area: document.getElementById("rq-area").value,
           category: document.getElementById("rq-cat").value,
         });
+        if (!document.getElementById("rq-consent")?.checked || document.getElementById("rq-desc").value.trim() !== desc) return;
         state.lastAiResult = res;
         document.getElementById("ai-preview-area").innerHTML = renderAiResultCard(res);
         if (res.category_suggested) {
@@ -1668,7 +1690,7 @@
             <p class="mb-0"><bdi>${esc(r.description)}</bdi></p>
             ${r.ai_summary ? `<div class="ai-box mt-2"><strong class="small">${esc(t("ben.aiSummaryLabel"))} (<bdi>${esc(ui.aiSourceLabel(r.ai_source))}</bdi>):</strong> <span class="small"><bdi>${esc(r.ai_summary)}</bdi></span></div>` : ""}
             ${renderStepper(r.status)}
-            ${r.handover_code ? `<div class="inline-alert success mt-3 mb-0">${icon("key")}<span>${esc(t("ben.handoverPrompt"))} <bdi class="mono"><strong>${esc(r.handover_code)}</strong></bdi></span></div>` : ""}
+              ${recipientCodes(r)}
             ${r.review_reason ? `<div class="inline-alert info mt-3 mb-0"><span><strong>${esc(t("ben.decisionLabel"))}</strong> <bdi>${esc(r.review_reason)}</bdi></span></div>` : ""}
             ${["Pending", "Needs Info"].includes(r.status) ? `
               <div class="row-actions mt-3">
@@ -1783,7 +1805,8 @@
               ${ui.statusBadge(d.status)}
             </div>
             <div class="task-route">${icon("mapPin")} <span>${esc(d.pickup_area)} to ${esc(d.dropoff_area)}</span></div>
-            <div class="small"><strong>Handover code:</strong> <span class="mono">${esc(d.handover_code)}</span></div>
+            ${d.expires_at ? `<div class="small"><strong>Safe until</strong> ${esc(ui.formatDate(d.expires_at))}</div>` : ""}
+            ${d.status === "In Transit" ? `<div class="field"><label for="code-${d.id}">Recipient handover code</label><input id="code-${d.id}" autocomplete="off" placeholder="KH-123456" maxlength="9" required></div>` : ""}
             <div class="small muted"><strong>Instructions:</strong> ${esc(d.pickup_instructions || d.handling_notes || "Follow standard food safety guidelines.")}</div>
             ${d.pickup_window ? `<div class="small muted"><strong>Pickup window:</strong> ${esc(d.pickup_window)}</div>` : ""}
             ${d.issue_note ? `<div class="inline-alert warn mb-0"><span><strong>Issue:</strong> ${esc(d.issue_note)}</span></div>` : ""}
@@ -1801,7 +1824,8 @@
       btn.onclick = async () => {
         btn.disabled = true;
         try {
-          await api.post(`/api/deliveries/${btn.dataset.id}/${btn.dataset.step}`, {});
+          const code = document.getElementById(`code-${btn.dataset.id}`);
+          await api.post(`/api/deliveries/${btn.dataset.id}/${btn.dataset.step}`, code ? { handover_code: code.value } : {});
           ui.toast("Delivery status updated.", "success");
           await refreshData();
         } catch (err) {

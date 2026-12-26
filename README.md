@@ -2,12 +2,23 @@
 
 **Human-supervised food distribution and welfare operations platform for Karachi, Pakistan.**
 
-- **Live Preview (Vercel):** https://khidmat-ai-blue.vercel.app *(demo mode, ephemeral `/tmp` SQLite)*
+- **[Open Khidmat AI](https://khidmat-ai-blue.vercel.app)** · Vercel and Neon PostgreSQL · Create a donor, household or volunteer account. Staff access is private.
+- **[Watch the one-minute walkthrough](demo/Khidmat-AI-Karachi.mp4)** · See one request go from Roman Urdu to a verified handover.
 - **GitHub Repository:** https://github.com/MustafaMoin/khidmat-ai
 
 Designed for the **Khidmat — Food and Welfare** challenge track of CodeStorm Karachi. Built to demonstrate practical operational workflows suitable for organizations such as Saylani Welfare International Trust (*independent community prototype; no official partnership or endorsement is claimed*).
 
 ---
+
+## One delivery in Korangi
+
+A kitchen offers 12 meals. A household requests four in Roman Urdu. With consent, Gemini suggests a summary. A coordinator checks the match, records a reason and assigns a volunteer. At handover the household shares its code. The server checks it before confirming four delivered and eight available. These figures come from a controlled test with fictional accounts.
+
+| Staff match review | Household tracking in Urdu |
+|---|---|
+| ![Dispatch](screenshots/story-05-allocation.png) | ![Urdu tracking](screenshots/story-07-urdu.png) |
+
+**Built by Mustafa Moin** · Solo design, implementation, testing and deployment for CodeStorm Karachi.
 
 ## Key Capabilities
 
@@ -40,7 +51,11 @@ Designed for the **Khidmat — Food and Welfare** challenge track of CodeStorm K
 
 ---
 
-## Quick Start
+## Production
+
+The Vercel entry point requires a private `ADMIN_PASSWORD` and Neon `DATABASE_URL`. Install `requirements.txt` for PostgreSQL. The WSGI service initializes its schema and serializes inventory changes with a transaction-scoped advisory lock. The public site never enables fixture accounts. Production uses a fresh database with no imported preview records. For a local SQLite installation without fixtures, set `ADMIN_PASSWORD` and a new `KHIDMAT_DB` path and start `python app.py`.
+
+## Quick Start for isolated local tests
 
 ### Windows (PowerShell)
 ```powershell

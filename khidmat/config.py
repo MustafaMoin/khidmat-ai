@@ -244,7 +244,7 @@ def load_settings() -> Settings:
     allowed_hosts = tuple(h.strip().lower() for h in allowed_raw.split(",") if h.strip())
 
     # Safety gate: never allow demo accounts with known passwords in production.
-    if app_env == "production" and demo_mode:
+    if app_env == "production" and (demo_mode or seed_demo_data):
         raise RuntimeError(
             "Refusing to start: DEMO_MODE=1 is forbidden when APP_ENV=production."
         )

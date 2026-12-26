@@ -1,3 +1,5 @@
+> **December 27 release update** — Vercel production now runs on Neon PostgreSQL with private admin access and fixture accounts disabled. Earlier preview details below are historical. The delivery endpoint requires the recipient’s `handover_code`. See the [current walkthrough](demo/Khidmat-AI-Karachi.mp4) and [README](README.md).
+
 # API Documentation
 
 All state-changing API requests (`POST`, `PATCH`, `PUT`, `DELETE`) require `Content-Type: application/json`, pass `Origin` validation, and (once authenticated) carry the session's `X-CSRF-Token` header returned from `/api/login`, `/api/register`, `/api/me`, and `/api/data`.

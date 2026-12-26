@@ -1,3 +1,5 @@
+> **December 27 release update** — Vercel production now runs on Neon PostgreSQL with private admin access and fixture accounts disabled. Earlier preview details below are historical. The delivery endpoint requires the recipient’s `handover_code`. See the [current walkthrough](demo/Khidmat-AI-Karachi.mp4) and [README](README.md).
+
 # Khidmat AI — Hackathon Demonstration Package
 
 *(All data shown in demonstrations is strictly synthetic and clearly labeled `SYNTHETIC DEMO`.)*

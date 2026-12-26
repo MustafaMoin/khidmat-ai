@@ -242,7 +242,7 @@ class ApiRouter:
             if path == "/api/transit" and method == "POST":
                 return self._json(200, self.service.start_transit(session, clean_int(payload.get("id"), "id", maximum=10_000_000), ip_addr))
             if path == "/api/deliver" and method == "POST":
-                return self._json(200, self.service.complete_delivery(session, clean_int(payload.get("id"), "id", maximum=10_000_000), ip_addr))
+                return self._json(200, self.service.complete_delivery(session, clean_int(payload.get("id"), "id", maximum=10_000_000), ip_addr, payload.get("handover_code", "")))
             if path in ("/api/ai", "/api/ai/analyze") and method == "POST":
                 return self._json(200, self.service.analyze_request_ai(session, payload, ip_addr))
             if path == "/api/users" and method == "POST":
@@ -271,7 +271,7 @@ class ApiRouter:
                 if action == "transit":
                     return self._json(200, self.service.start_transit(session, del_id, ip_addr))
                 if action == "deliver":
-                    return self._json(200, self.service.complete_delivery(session, del_id, ip_addr))
+                    return self._json(200, self.service.complete_delivery(session, del_id, ip_addr, payload.get("handover_code", "")))
                 if action == "issue":
                     return self._json(200, self.service.report_delivery_issue(session, del_id, payload, ip_addr))
                 if action == "resolve":
