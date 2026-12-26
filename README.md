@@ -2,6 +2,9 @@
 
 **Human-supervised food distribution and welfare operations platform for Karachi, Pakistan.**
 
+- **Live Preview (Vercel):** https://khidmat-ai-blue.vercel.app *(demo mode, ephemeral `/tmp` SQLite)*
+- **GitHub Repository:** https://github.com/MustafaMoin/khidmat-ai
+
 Designed for the **Khidmat — Food and Welfare** challenge track of CodeStorm Karachi. Built to demonstrate practical operational workflows suitable for organizations such as Saylani Welfare International Trust (*independent community prototype; no official partnership or endorsement is claimed*).
 
 ---

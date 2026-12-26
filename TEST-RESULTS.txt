@@ -1,20 +1,25 @@
-=== KHIDMAT AI V6.0.2 VERIFICATION (2026-12-27T03:18:48.2926542+05:00) ===
-PY_COMPILE: PASS (khidmat/)
-JS_SYNTAX: PASS (static/js/app.js)
-AUTOMATED SUITE (python test_flow.py): Ran 28 tests in 16.406s - OK
-AUTOMATED SUITE (python -O test_flow.py): Ran 28 tests in 16.410s - OK
-BROWSER E2E (python test_browser.py): PASS (4 portals, 6 viewports 1920x1080..360x800, Urdu RTL, AI fallback, delivery flow, keyboard Escape, 0 JS/console/CSP errors, 0 failed HTTP calls, 0 horizontal overflow)
-6-STEP INTERACTIVE PLAYWRIGHT QA: PASS (6/6)
-  - Step 1: Auth EN/Urdu RTL -> PASS
-  - Step 2: Email Signup (mustafa.qa@example.com / mustafa123) -> Donor Portal + Logout to Sign-In -> PASS
-  - Step 3: Admin Portal + Match Approval + All Tabs + Account & Security Modal (Escape) -> PASS
-  - Step 4: Beneficiary Roman Urdu + PII Redaction (phone) + Local summary + Urdu RTL -> PASS
-  - Step 5: Volunteer Pickup Confirmed -> In Transit -> Delivered -> PASS
-  - Step 6: Donor Overview & Zero-PII Delivery Updates -> PASS
-  - Errors: 0 page/console/HTTP errors, 0 raw tokens/em-dashes, 0 PII leaks
-DEMO VIDEO: D:\khidmat-ai\khidmat-ai\demo\khidmat-ai-demo.mp4 (38.2s, 15 live Chromium scenes, 1280x720 H.264 yuv420p, 0.88 MB, clean captions without em-dashes)
+=== KHIDMAT AI V6.0.3 VERIFICATION (2026-12-27T04:18:23.1302365+05:00) ===
+GITHUB_REPO: https://github.com/MustafaMoin/khidmat-ai (main)
+VERCEL_PROJECT: mustafamoin67-9659/khidmat-ai (prj_l8axAu62WegDOQeJjiGavkzfc7pw)
+VERCEL_LIVE_URL: https://khidmat-ai-blue.vercel.app
+VERCEL_DEPLOYMENT: dpl_24a6S6yK874eyZxQCXiC91coNuyp (READY, python3.12, iad1)
+AUTOMATED SUITE (python test_flow.py): Ran 30 tests in 10.933s - OK
+AUTOMATED SUITE (python -O test_flow.py): Ran 30 tests in 11.302s - OK
+LIVE VERCEL HTTP CHECKS:
+  - PUBLIC GET /: HTTP 200 (no Vercel login wall)
+  - GET /: HTTP 200, strict CSP (zero 'unsafe-inline'), HSTS, DENY, no-referrer
+  - GET /api/health: HTTP 200 {"ok": true, "status": "healthy"}
+  - GET /api/ready: HTTP 200 {"ok": true, "status": "ready", "schema_version": 2}
+  - GET /api/meta: HTTP 200 (demo_mode=true, gemini_configured=false, registration_enabled=true)
+  - HEAD /css/app.css: HTTP 200 (text/css; charset=utf-8)
+  - HEAD /js/app.js: HTTP 200 (text/javascript; charset=utf-8)
+  - POST /api/login: HTTP 200 (Set-Cookie HttpOnly; SameSite=Strict; Secure)
+  - vc logs -q level:error --since 5m: 0 errors
+LIVE VERCEL CHROMIUM CHECK (1440x900):
+  - LIVE_VERCEL_BROWSER_OK: 0 JS/CSP/console errors, 0 failed HTTP requests, login + admin dashboard verified
+  - Screenshots: screenshots/15-live-vercel-login.png, screenshots/16-live-vercel-admin.png
 EXTERNAL ITEMS REMAINING:
-  - Live Gemini API call: GEMINI_API_KEY not set in environment/local .env
-  - Docker image build: Docker Desktop stopped by user preference
-  - Remote GitHub push: no git remote / gh CLI configured
-  - Public HTTPS hosting & external video upload URL
+  - GEMINI_API_KEY not found locally; add in Vercel Project Settings > Environment Variables for live Gemini summaries (local summary fallback works now)
+  - Connect GitHub Login Connection in Vercel Account Settings for auto-deploy on push
+  - Optional: Docker image build (Docker Desktop stopped by user preference)
+  - Optional: Upload demo/khidmat-ai-demo.mp4 to YouTube/Vimeo and paste link into SUBMISSION.md

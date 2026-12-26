@@ -1,10 +1,11 @@
 # Changelog
 
-## 6.0.3 — 2026-12-27 (GitHub Published & Vercel Ready)
+## 6.0.3 — 2026-12-27 (GitHub Published & Live on Vercel)
 ### Added
 - Published repository to `https://github.com/MustafaMoin/khidmat-ai` (`main` branch).
-- Added Vercel serverless WSGI adapter (`api/index.py`), `vercel.json` (`includeFiles: "{khidmat,static}/**"`), and comment-only `requirements.txt` (zero mandatory dependencies).
-- Added `test_vercel_wsgi_entrypoint_serves_app_and_assets` verifying `/`, `/css/app.css`, `/api/meta`, strict CSP, and HTTPS `Secure` login cookies via `api.index:app`.
+- Deployed live to Vercel: **`https://khidmat-ai-blue.vercel.app`** (`mustafamoin67-9659/khidmat-ai`, deployment `dpl_24a6S6yK874eyZxQCXiC91coNuyp`, zero runtime errors in `vc logs`, strict CSP & HSTS verified).
+- Added Vercel serverless WSGI adapter (`api/index.py` with path-restoration middleware for catch-all rewrites), `vercel.json`, `.vercelignore`, and comment-only `requirements.txt` (zero mandatory dependencies).
+- Added `test_vercel_wsgi_entrypoint_serves_app_and_assets` verifying `/`, `/css/app.css`, `/api/meta`, strict CSP, rewrite restoration, and HTTPS `Secure` login cookies.
 
 ## 6.0.2 — 2026-12-27 (Humanized Copy, Simplified Signup & Live Browser QA)
 ### Added

@@ -43,7 +43,7 @@ Python 3.12 · SQLite (WAL) · HTML5 · CSS3 · Vanilla JavaScript · SVG Data V
 
 ## Links & Media *(Update manually before submitting)*
 - **GitHub Repository URL:** https://github.com/MustafaMoin/khidmat-ai
-- **Live Deployment URL:** *(Vercel config ready — import repo on Vercel Dashboard and paste deployed `.vercel.app` URL here)*
+- **Live Deployment URL:** https://khidmat-ai-blue.vercel.app *(preview deployment backed by ephemeral `/tmp/khidmat.db` SQLite with `DEMO_MODE=1`; verified live HTTP 200 & Chromium login/admin flow)*
 - **Demo Video File:** Included locally at `demo/khidmat-ai-demo.mp4` (38.2s captioned H.264 walkthrough recorded from the live app, 0.88 MB — ready to upload to YouTube/Vimeo/Devpost; add hosted video URL before submitting)
 - **Actual Screenshots:** Included in `screenshots/` (`01-login-desktop.png` through `14-beneficiary-mobile-360.png`).
 
