@@ -206,12 +206,12 @@
             <form id="register-form" novalidate>
               <div class="field">
                 <label for="reg-name">${esc(t("username"))}</label>
-                <input id="reg-name" name="name" type="text" autocomplete="username" minlength="3" maxlength="32" required placeholder="e.g. karachi_helper">
+                <input id="reg-name" name="name" type="text" autocomplete="username" minlength="3" maxlength="100" required placeholder="you@gmail.com or mustafa">
                 <span class="hint">${esc(t("usernameHint"))}</span>
               </div>
               <div class="field">
                 <label for="reg-display">${esc(t("displayName"))}</label>
-                <input id="reg-display" name="display_name" type="text" maxlength="80" required placeholder="e.g. Community Kitchen East">
+                <input id="reg-display" name="display_name" type="text" maxlength="80" placeholder="e.g. Mustafa">
               </div>
               <div class="form-grid">
                 <div class="field">
@@ -229,7 +229,7 @@
               </div>
               <div class="field">
                 <label for="reg-pw">${esc(t("password"))}</label>
-                <input id="reg-pw" name="password" type="password" autocomplete="new-password" minlength="10" required>
+                <input id="reg-pw" name="password" type="password" autocomplete="new-password" minlength="8" required>
                 <span class="hint">${esc(t("passwordHint"))}</span>
               </div>
               <button type="submit" class="btn btn-primary btn-block btn-lg">${esc(t("createAccount"))}</button>
@@ -238,7 +238,7 @@
             <form id="signin-form" novalidate>
               <div class="field">
                 <label for="login-name">${esc(t("username"))}</label>
-                <input id="login-name" name="name" type="text" autocomplete="username" required placeholder="username">
+                <input id="login-name" name="name" type="text" autocomplete="username" maxlength="100" required placeholder="you@gmail.com or admin">
               </div>
               <div class="field">
                 <label for="login-pw">${esc(t("password"))}</label>
@@ -512,7 +512,7 @@
           </div>
           <div class="field">
             <label for="cp-new">${esc(t("newPassword"))}</label>
-            <input id="cp-new" name="new_password" type="password" autocomplete="new-password" minlength="10" required>
+            <input id="cp-new" name="new_password" type="password" autocomplete="new-password" minlength="8" required>
             <span class="hint">${esc(t("passwordHint"))}</span>
           </div>
           <div class="modal-foot">
@@ -1302,7 +1302,7 @@
       bodyHtml: `
         <form id="create-user-form">
           <div class="form-grid">
-            <div class="field"><label for="cu-name">Username</label><input id="cu-name" name="name" required minlength="3" maxlength="32"></div>
+            <div class="field"><label for="cu-name">Email or username</label><input id="cu-name" name="name" required minlength="3" maxlength="100"></div>
             <div class="field"><label for="cu-role">Role</label>
               <select id="cu-role" name="role">
                 <option value="volunteer">Volunteer</option><option value="donor">Donor</option>
@@ -1312,7 +1312,7 @@
           </div>
           <div class="field"><label for="cu-disp">Display Name</label><input id="cu-disp" name="display_name" required maxlength="80"></div>
           <div class="field"><label for="cu-area">Karachi Area</label><select id="cu-area" name="service_area">${areaOptions("Karachi")}</select></div>
-          <div class="field"><label for="cu-pw">Temporary Password</label><input id="cu-pw" name="password" type="password" required minlength="10"><span class="hint">${esc(t("passwordHint"))}</span></div>
+          <div class="field"><label for="cu-pw">Temporary Password</label><input id="cu-pw" name="password" type="password" required minlength="8"><span class="hint">${esc(t("passwordHint"))}</span></div>
           <div class="modal-foot">
             <button type="button" class="btn btn-secondary" id="cu-cancel">${esc(t("common.cancel"))}</button>
             <button type="submit" class="btn btn-primary">Create Account</button>

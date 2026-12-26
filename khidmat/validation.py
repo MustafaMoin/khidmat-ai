@@ -10,6 +10,7 @@ from .config import CATEGORIES, KARACHI_AREAS, LANGUAGES, PERISHABLE_CATEGORIES,
 
 _CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _USERNAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}$")
+_EMAIL_LOGIN_RE = re.compile(r"^[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,24}$")
 _INT_RE = re.compile(r"^[0-9]{1,10}$")
 
 
@@ -119,14 +120,20 @@ def clean_text(
 
 def clean_username(value: Any) -> str:
     if not isinstance(value, str):
-        raise ValidationError("Username must be text.", field_name="name")
-    username = value.strip().lower()
-    if not _USERNAME_RE.fullmatch(username):
+        raise ValidationError("Enter a valid email or username.", field_name="name")
+    identifier = value.strip().lower()
+    if len(identifier) > 100 or ".." in identifier:
+        raise ValidationError("Enter a valid email or username (no spaces).", field_name="name")
+    if "@" in identifier:
+        if not _EMAIL_LOGIN_RE.fullmatch(identifier):
+            raise ValidationError("Enter a valid email address.", field_name="name")
+        return identifier
+    if not _USERNAME_RE.fullmatch(identifier):
         raise ValidationError(
-            "Username must be 3-32 characters using letters, numbers, dot, underscore, or hyphen.",
+            "Enter a valid email or a username (3 to 32 letters or numbers, no spaces).",
             field_name="name",
         )
-    return username
+    return identifier
 
 
 def clean_int(

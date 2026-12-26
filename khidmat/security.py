@@ -71,20 +71,16 @@ def verify_password(password: str, stored_hash: str) -> tuple[bool, bool]:
 def validate_password_strength(password: Any) -> str:
     if not isinstance(password, str):
         raise ValueError("Password must be text.")
-    if len(password) < 10:
-        raise ValueError("Password must be at least 10 characters long.")
+    if len(password) < 8:
+        raise ValueError("Password must be at least 8 characters long.")
     if len(password) > 128:
         raise ValueError("Password must not exceed 128 characters.")
     if password.lower() in COMMON_WEAK_PASSWORDS:
-        raise ValueError("Password is too common. Choose a stronger password.")
-    classes = sum([
-        bool(re.search(r"[a-z]", password)),
-        bool(re.search(r"[A-Z]", password)),
-        bool(re.search(r"[0-9]", password)),
-        bool(re.search(r"[^A-Za-z0-9]", password)),
-    ])
-    if classes < 3:
-        raise ValueError("Password must include at least 3 of: lowercase, uppercase, digits, symbols.")
+        raise ValueError("Password is too common. Choose a different password.")
+    has_letter = bool(re.search(r"[A-Za-z]", password))
+    has_digit = bool(re.search(r"[0-9]", password))
+    if not (has_letter and has_digit):
+        raise ValueError("Password must include both letters and at least one number.")
     return password
 
 

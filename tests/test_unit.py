@@ -48,7 +48,8 @@ class ValidationTests(unittest.TestCase):
 
     def test_username_policy(self):
         self.assertEqual(clean_username("  Bilal_KHI.1 "), "bilal_khi.1")
-        for bad in ("ab", "has space", "../admin", "a" * 40):
+        self.assertEqual(clean_username("MustafaMoin67@gmail.com"), "mustafamoin67@gmail.com")
+        for bad in ("ab", "has space", "../admin", "bad@@mail.com", "a" * 40):
             with self.assertRaises(ValidationError):
                 clean_username(bad)
 
@@ -97,6 +98,7 @@ class SecurityHelperTests(unittest.TestCase):
         for weak in ("short", "password123", "alllowercaseletters", "1234567890123"):
             with self.assertRaises(ValueError):
                 validate_password_strength(weak)
+        self.assertEqual(validate_password_strength("mustafa123"), "mustafa123")
         self.assertEqual(validate_password_strength("Karachi!Aid9"), "Karachi!Aid9")
 
     def test_pii_redaction_pakistani_formats(self):

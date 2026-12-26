@@ -293,7 +293,12 @@ class KhidmatService:
 
         data = require_dict(payload)
         name = clean_username(data.get("name"))
-        display_name = clean_text(data.get("display_name") or name, 80, "display_name")
+        default_display = name.split("@", 1)[0] if "@" in name else name
+        raw_display = data.get("display_name")
+        if not isinstance(raw_display, str) or not raw_display.strip():
+            display_name = default_display[:80]
+        else:
+            display_name = clean_text(raw_display, 80, "display_name")
         role = clean_role(data.get("role"), allow_admin=False)
         try:
             password = validate_password_strength(data.get("password"))
@@ -1155,7 +1160,12 @@ class KhidmatService:
         self._require_role(session, "admin")
         data = require_dict(payload)
         name = clean_username(data.get("name"))
-        display_name = clean_text(data.get("display_name") or name, 80, "display_name")
+        default_display = name.split("@", 1)[0] if "@" in name else name
+        raw_display = data.get("display_name")
+        if not isinstance(raw_display, str) or not raw_display.strip():
+            display_name = default_display[:80]
+        else:
+            display_name = clean_text(raw_display, 80, "display_name")
         role = clean_role(data.get("role"), allow_admin=True)
         try:
             password = validate_password_strength(data.get("password"))
