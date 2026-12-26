@@ -1,6 +1,8 @@
 # Changelog
 
 ## 6.0.2 — 2026-12-27 (Humanized Copy, Simplified Signup & Live Browser QA)
+### Added
+- Zero-dependency `.env` loader (`load_dotenv_file()` in `khidmat/config.py`) so saving `GEMINI_API_KEY=...` in local `.env` works automatically without installing `python-dotenv` (explicit environment variables always take precedence; skipped when `APP_ENV=test`).
 ### Changed
 - **Simplified authentication & signup**: accepts either an **email address** (e.g., `name@gmail.com`) or a simple username (3–32 chars, no spaces); `Your name` is now optional (defaults to email prefix or username); password policy simplified to **8+ characters with letters and at least one number** (common weak passwords still blocked).
 - **Humanized UI & backend copy** across English, Roman Urdu, and Urdu: removed em-dashes, en-dashes, middle-dot clutter, inline arrows, raw snake_case slugs (`deterministic_fallback`, `exact_area`, `cross_town`), `[detected language: ...]` suffixes, and `[SYNTHETIC DEMO]` prefixes (replaced with clean **`Demo`** pill badges and preview banner).

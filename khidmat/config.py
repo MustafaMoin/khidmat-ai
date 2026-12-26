@@ -195,7 +195,44 @@ class Settings:
         return bool(self.gemini_api_key.strip())
 
 
+def load_dotenv_file(env_path: Path | None = None) -> list[str]:
+    """Load simple KEY=VALUE pairs from .env without overriding existing environment variables.
+
+    Zero-dependency replacement for python-dotenv. Ignores comments and blank lines.
+    """
+    target = env_path or (BASE_DIR / ".env")
+    if not target.is_file():
+        return []
+    loaded: list[str] = []
+    try:
+        raw_lines = target.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    for line in raw_lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            continue
+        if stripped.startswith("export "):
+            stripped = stripped[7:].strip()
+        key, val = stripped.split("=", 1)
+        key = key.strip()
+        if not key or not key.replace("_", "").isalnum() or key[0].isdigit():
+            continue
+        val = val.strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+            val = val[1:-1]
+        elif " #" in val:
+            val = val.split(" #", 1)[0].rstrip()
+        if key not in os.environ:
+            os.environ[key] = val
+            loaded.append(key)
+    return loaded
+
+
 def load_settings() -> Settings:
+    if (os.getenv("APP_ENV") or "").strip().lower() != "test" and not _bool_env("SKIP_DOTENV", False):
+        load_dotenv_file()
+
     app_env = (os.getenv("APP_ENV") or "development").strip().lower()
     if app_env not in {"development", "test", "staging", "production"}:
         raise RuntimeError("APP_ENV must be one of: development, test, staging, production")

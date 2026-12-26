@@ -12,7 +12,10 @@ from khidmat.allocation import (
     generate_recommendations,
     score_match_pair,
 )
-from khidmat.config import DELIVERY_TRANSITIONS
+from pathlib import Path
+import tempfile
+
+from khidmat.config import DELIVERY_TRANSITIONS, load_dotenv_file
 from khidmat.security import (
     hash_password,
     redact_pii,
@@ -71,6 +74,28 @@ class ValidationTests(unittest.TestCase):
         p, e = validate_food_safety("cooked_meals", iso_utc(now - timedelta(hours=1)), iso_utc(now + timedelta(hours=5)))
         self.assertIsNotNone(p)
         self.assertIsNotNone(e)
+
+    def test_dotenv_loader_respects_existing_env(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / ".env"
+            env_file.write_text(
+                '# comment\nKHIDMAT_TEST_A=from_file\nKHIDMAT_TEST_B="quoted value"\nKHIDMAT_TEST_C=keep_me\n',
+                encoding="utf-8",
+            )
+            old_b = os.environ.get("KHIDMAT_TEST_B")
+            os.environ["KHIDMAT_TEST_C"] = "already_set"
+            try:
+                loaded = load_dotenv_file(env_file)
+                self.assertIn("KHIDMAT_TEST_A", loaded)
+                self.assertEqual(os.environ.get("KHIDMAT_TEST_A"), "from_file")
+                self.assertEqual(os.environ.get("KHIDMAT_TEST_B"), "quoted value")
+                self.assertEqual(os.environ.get("KHIDMAT_TEST_C"), "already_set")
+            finally:
+                for k in ("KHIDMAT_TEST_A", "KHIDMAT_TEST_B", "KHIDMAT_TEST_C"):
+                    os.environ.pop(k, None)
+                if old_b is not None:
+                    os.environ["KHIDMAT_TEST_B"] = old_b
 
     def test_csv_formula_injection_neutralized(self):
         for payload in ("=CMD|' /C calc'!A0", "+1+1", "-2+3", "@SUM(1,2)"):
