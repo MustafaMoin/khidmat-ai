@@ -368,6 +368,39 @@ class FullWorkflowIntegrationTests(unittest.TestCase):
                 )
                 self.assertTrue(st_login.startswith("200"))
                 self.assertIn("Secure", h_login["set-cookie"])
+
+                # Verify Vercel catch-all rewrite (/api/index?__khidmat_path=...) restores original path & query.
+                env_rw = {
+                    "REQUEST_METHOD": "GET",
+                    "PATH_INFO": "/api/index",
+                    "QUERY_STRING": "__khidmat_path=api/health&extra=1",
+                    "CONTENT_LENGTH": "0",
+                    "wsgi.input": io.BytesIO(b""),
+                    "HTTP_HOST": "khidmat-ai.vercel.app",
+                }
+                setup_testing_defaults(env_rw)
+                env_rw["PATH_INFO"] = "/api/index"
+                env_rw["QUERY_STRING"] = "__khidmat_path=api/health&extra=1"
+                cap_rw = {}
+                body_rw = b"".join(mod.app(env_rw, lambda st, hd: cap_rw.update(status=st)))
+                self.assertTrue(cap_rw["status"].startswith("200"))
+                self.assertTrue(json.loads(body_rw.decode("utf-8"))["ok"])
+
+                env_root_rw = {
+                    "REQUEST_METHOD": "GET",
+                    "PATH_INFO": "/api/index",
+                    "QUERY_STRING": "__khidmat_path=",
+                    "CONTENT_LENGTH": "0",
+                    "wsgi.input": io.BytesIO(b""),
+                    "HTTP_HOST": "khidmat-ai.vercel.app",
+                }
+                setup_testing_defaults(env_root_rw)
+                env_root_rw["PATH_INFO"] = "/api/index"
+                env_root_rw["QUERY_STRING"] = "__khidmat_path="
+                cap_root = {}
+                body_root_rw = b"".join(mod.app(env_root_rw, lambda st, hd: cap_root.update(status=st)))
+                self.assertTrue(cap_root["status"].startswith("200"))
+                self.assertIn("Khidmat AI", body_root_rw.decode("utf-8"))
             finally:
                 for k, v in old_env.items():
                     if v is None:
