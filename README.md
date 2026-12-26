@@ -125,7 +125,7 @@ khidmat-ai/
 - [ALLOCATION-ENGINE.md](ALLOCATION-ENGINE.md) — Scoring math, fairness, and limitations
 - [TESTING.md](TESTING.md) — Test matrix, commands, and limitations
 - [DEPLOYMENT.md](DEPLOYMENT.md) — Docker, WSGI, HTTPS, backups, and env configuration
-- [DEMO.md](DEMO.md) — Elevator pitch, 2–3 min script, storyboard, judge Q&A
+- [DEMO.md](DEMO.md) — Elevator pitch, 2–3 min script, storyboard, judge Q&A + recorded **`demo/khidmat-ai-demo.mp4`** walkthrough (38.2s, 1280×720 H.264)
 - [SUBMISSION.md](SUBMISSION.md) — Factual Devpost submission package
 - [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) — Verified release gates
 - [FINAL-HANDOFF.md](FINAL-HANDOFF.md) — Handoff notes and external blockers

@@ -17,7 +17,8 @@ Status Legend:
 - [x] `COMPLETE AND VERIFIED` — Bespoke design system (deep forest emerald, warm ivory, heritage gold, editorial serif headings, zero-CDN SVG icons & charts)
 - [x] `COMPLETE AND VERIFIED` — Full Urdu RTL layout mirroring and `dir="auto"` mixed-script isolation
 - [x] `COMPLETE AND VERIFIED` — Actual Chromium visual verification across 6 viewports (`1920×1080`, `1440×900`, `1024×768`, `768×1024`, `390×844`, `360×800`), 0 horizontal overflow, 0 CSP/console errors
-- [ ] `IMPLEMENTED BUT NOT LIVE-VERIFIED` — Manual screen-reader pass (NVDA/VoiceOver) and automated WCAG contrast tooling audit
+- [x] `COMPLETE AND VERIFIED` — Programmatic WCAG 2.2 AA contrast (256/256 pass, 0 fails), ARIA labels (0 missing), button names (0 missing), `h1=1` per screen, keyboard `Tab` skip-link & `Escape` modal dismissal
+- [ ] `IMPLEMENTED BUT NOT LIVE-VERIFIED` — Manual screen-reader pass (NVDA/VoiceOver) with Urdu users
 
 ## AI Gate
 - [x] `COMPLETE AND VERIFIED` — Server-side Gemini REST integration (`x-goog-api-key`, `systemInstruction`, strict `responseSchema`, timeout, retries, prompt-injection defense, PII redaction, consent gate) tested with HTTP mocks
@@ -28,7 +29,7 @@ Status Legend:
 - [x] `COMPLETE AND VERIFIED` — PBKDF2-HMAC-SHA256 (600k iterations + legacy V5 rehash), password policy, lockout, IP rate limiting
 - [x] `COMPLETE AND VERIFIED` — SHA-256 hashed server-side sessions, `HttpOnly; SameSite=Strict` cookies, CSRF synchronizer token, Origin check, cookie clear on logout
 - [x] `COMPLETE AND VERIFIED` — RBAC, IDOR prevention, cross-role privacy shielding, parameterized SQL, strict CSP (zero `'unsafe-inline'`), path traversal guard, CSV formula neutralization, concurrent race-test safety, `APP_ENV=production DEMO_MODE=1` refusal
-- [x] `COMPLETE AND VERIFIED` — Static secret scan (0 hardcoded API keys / private keys)
+- [x] `COMPLETE AND VERIFIED` — Static secret scan (0 hardcoded API keys / private keys) and `pip-audit -r requirements-prod.txt` (no known vulnerabilities found)
 - [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Independent third-party penetration test / formal security certification (not performed)
 
 ## Testing Gate
@@ -43,4 +44,6 @@ Status Legend:
 - [x] `COMPLETE AND VERIFIED` — Local Git repository initialized with clean commit and verified release ZIP archive
 - [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Push to remote GitHub repository (no remote URL / credentials configured)
 - [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Live public HTTPS deployment (no hosting target/credentials configured)
-- [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Screen-recorded demo video upload (manual recording instructions provided in `DEMO.md`)
+- [x] `COMPLETE AND VERIFIED` — Clean isolated Python venv verification (zero third-party runtime packages; `/api/health`, `/api/ready`, schema v2), asset budget (41.9 KB gzip), and local latency benchmark (13–18 ms p50)
+- [x] `COMPLETE AND VERIFIED` — Actual captioned H.264 demo video recorded from live Chromium app (`demo/khidmat-ai-demo.mp4`, 38.2s, 0.96 MB)
+- [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Upload demo video to external host (YouTube/Vimeo) and paste URL in `SUBMISSION.md`

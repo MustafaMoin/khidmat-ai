@@ -84,7 +84,7 @@
     el.className = `toast ${type}`;
     el.setAttribute("role", type === "error" ? "alert" : "status");
     const ico = type === "error" ? "alert" : type === "success" ? "check" : "bell";
-    el.innerHTML = `${icon(ico)}<span>${esc(message)}</span>`;
+    el.innerHTML = `${icon(ico)}<span dir="auto">${esc(message)}</span>`;
     root.appendChild(el);
     setTimeout(() => el.remove(), type === "error" ? 5500 : 3800);
   }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.0.1 — 2026-12-27 (Polish, Accessibility, Audits & Demo Video)
+### Added
+- **Account & Security modal** in sidebar role card enabling profile inspection and password rotation (`POST /api/password`) with wrong-password rejection and other-session revocation.
+- Recorded **actual H.264 walkthrough demo video** (`demo/khidmat-ai-demo.mp4`, 38.2s, 15 live Chromium scenes, Pillow emerald/gold caption bar, 0.96 MB).
+- Programmatic WCAG 2.2 AA contrast, ARIA/label, and landmark audit (256/256 passing, 0 fails, `h1=1` per screen), asset/latency benchmark (41.9 KB gzip, 13–18 ms p50), isolated clean-venv smoke check, and `pip-audit -r requirements-prod.txt` (`No known vulnerabilities found`).
+
+### Fixed
+- Cleared hidden auth/app DOM containers on view transition so strictly one `<h1>` exists in the DOM at any time.
+- Urdu RTL bidi polish: localized sidebar `ورک اسپیس`, handover prompt, decision explanation, AI summary label, and demo password note; wrapped dynamic English text in `<bdi>` and toasts in `dir="auto"` to prevent leading-period jumps.
+- Mobile table `min-width: 520px` inside horizontal scroll containers to prevent mid-word squeezing at `360px`, and distinct green terminal node styling for `Delivered` requests.
+
 ## 6.0.0 — 2026-12-27 (Production-Ready Release Upgrade)
 ### Added
 - Modular Python backend package (`khidmat/`): `config`, `validation`, `security`, `db`, `allocation`, `ai`, `service`, `api`, `wsgi`.

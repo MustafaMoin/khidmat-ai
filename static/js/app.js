@@ -161,6 +161,7 @@
 
   function renderAuth() {
     document.getElementById("app-shell").hidden = true;
+    document.getElementById("main-content").innerHTML = "";
     const authEl = document.getElementById("auth-view");
     authEl.hidden = false;
 
@@ -253,7 +254,7 @@
                   <button type="button" class="demo-chip" data-demo="beneficiary">Beneficiary<small>Household Member</small></button>
                   <button type="button" class="demo-chip" data-demo="volunteer">Volunteer<small>Bilal Q. · Rider</small></button>
                 </div>
-                <p class="muted small mt-2 mb-0">Demo password: <span class="mono">Demo12345!</span> (local synthetic mode only).</p>
+                <p class="muted small mt-2 mb-0" dir="auto">${esc(t("demoPasswordNote"))}</p>
               </div>
             ` : ""}
           `}
@@ -317,7 +318,9 @@
   // ── Authenticated Shell ────────────────────────────────────────────────
 
   function renderShell() {
-    document.getElementById("auth-view").hidden = true;
+    const authEl = document.getElementById("auth-view");
+    authEl.hidden = true;
+    authEl.innerHTML = "";
     const shell = document.getElementById("app-shell");
     shell.hidden = false;
 
@@ -352,14 +355,14 @@
         </div>
         <button type="button" class="collapse-btn" id="collapse-sidebar-btn" aria-label="Toggle sidebar">${icon("chevronLeft")}</button>
       </div>
-      <div class="sidebar-role-card">
+      <button type="button" class="sidebar-role-card" id="open-profile-btn" title="${esc(t("accountSecurity"))}">
         <span class="role-avatar">${esc(initials)}</span>
         <div class="role-meta">
           <strong>${esc(u.display_name)}</strong>
           <span>${esc(t(`roles.${u.role}`, u.role))}</span>
         </div>
-      </div>
-      <div class="sidebar-section-label">Workspace</div>
+      </button>
+      <div class="sidebar-section-label">${esc(t("workspace"))}</div>
       <nav class="sidebar-nav" aria-label="Main navigation">
         ${navItems
           .map(
@@ -390,6 +393,7 @@
       colBtn.onclick = () => { state.sidebarCollapsed = !state.sidebarCollapsed; renderShell(); };
     }
     document.getElementById("sidebar-logout-btn").onclick = handleLogout;
+    document.getElementById("open-profile-btn").onclick = openAccountSecurityModal;
 
     const currentItem = navItems.find((i) => i.id === state.view) || navItems[0];
     const unread = d.unread_notifications || 0;
@@ -486,6 +490,56 @@
               .join("")
           : `<div class="notif-item muted">${esc(t("common.noNotifications"))}</div>`}
       </div>`;
+  }
+
+  function openAccountSecurityModal() {
+    const u = state.data.user;
+    ui.openModal({
+      title: t("accountSecurity"),
+      bodyHtml: `
+        <div class="inline-alert info">
+          ${icon("shield")}
+          <div>
+            <strong>${esc(u.display_name)}</strong> (<span class="mono">@${esc(u.name)}</span>)<br>
+            <span class="small">${esc(t(`roles.${u.role}`, u.role))} · ${esc(u.service_area)}</span>
+          </div>
+        </div>
+        <form id="change-pw-form">
+          <div class="field">
+            <label for="cp-current">${esc(t("currentPassword"))}</label>
+            <input id="cp-current" name="current_password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="cp-new">${esc(t("newPassword"))}</label>
+            <input id="cp-new" name="new_password" type="password" autocomplete="new-password" minlength="10" required>
+            <span class="hint">${esc(t("passwordHint"))}</span>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-secondary" id="cp-cancel">${esc(t("common.cancel"))}</button>
+            <button type="submit" class="btn btn-primary">${icon("key")} ${esc(t("changePassword"))}</button>
+          </div>
+        </form>`,
+      onMount: (root) => {
+        root.querySelector("#cp-cancel").onclick = ui.closeModal;
+        root.querySelector("#change-pw-form").onsubmit = async (ev) => {
+          ev.preventDefault();
+          const btn = ev.target.querySelector("button[type=submit]");
+          btn.disabled = true;
+          try {
+            const fd = new FormData(ev.target);
+            await api.post("/api/password", {
+              current_password: fd.get("current_password"),
+              new_password: fd.get("new_password"),
+            });
+            ui.closeModal();
+            ui.toast("Password updated. Other active sessions were signed out.", "success");
+          } catch (err) {
+            ui.toast(err.message, "error");
+            btn.disabled = false;
+          }
+        };
+      },
+    });
   }
 
   async function handleLogout() {
@@ -1421,11 +1475,13 @@
     const stages = ["Pending", "Approved", "Assigned", "Pickup Confirmed", "In Transit", "Delivered"];
     const idx = stages.indexOf(status === "Partially Allocated" ? "Approved" : status);
     return `<div class="stepper" aria-label="Request progress: ${esc(status)}">
-      ${stages.map((s, i) => `
-        <span class="step-node ${i < idx ? "done" : i === idx ? "current" : ""}">
+      ${stages.map((s, i) => {
+        const cls = status === "Delivered" && i === idx ? "terminal" : i < idx ? "done" : i === idx ? "current" : "";
+        return `<span class="step-node ${cls}">
           <span class="step-dot"></span>${esc(t(`status.${s}`, s))}
         </span>
-        ${i < stages.length - 1 ? `<span class="step-line ${i < idx ? "done" : ""}"></span>` : ""}`).join("")}
+        ${i < stages.length - 1 ? `<span class="step-line ${i < idx ? "done" : ""}"></span>` : ""}`;
+      }).join("")}
     </div>`;
   }
 
@@ -1456,8 +1512,8 @@
               </div>
               <p class="small mb-0">${esc(r.description)}</p>
               ${renderStepper(r.status)}
-              ${r.handover_code ? `<div class="inline-alert success mb-0">${icon("key")}<span>Handover code: <strong class="mono">${esc(r.handover_code)}</strong></span></div>` : ""}
-              ${r.review_reason ? `<div class="small muted"><strong>Update:</strong> ${esc(r.review_reason)}</div>` : ""}
+              ${r.handover_code ? `<div class="inline-alert success mb-0">${icon("key")}<span>${esc(t("ben.handoverPrompt"))} <bdi class="mono"><strong>${esc(r.handover_code)}</strong></bdi></span></div>` : ""}
+              ${r.review_reason ? `<div class="small muted"><strong>${esc(t("ben.decisionLabel"))}</strong> <bdi>${esc(r.review_reason)}</bdi></div>` : ""}
             </article>`).join("")
           : ui.emptyState(t("ben.noRequests"), t("ben.noRequestsSub"))}
       </section>`;
@@ -1604,11 +1660,11 @@
               <div><span class="mono cell-primary">${esc(r.ref_code)}</span> · <strong>${esc(catLabel(r.category))}</strong><span class="cell-meta">${esc(r.area)} · ${r.quantity_allocated}/${r.quantity} ${esc(r.unit)} · Household of ${r.household_size} · ${esc(ui.formatDate(r.created_at))}</span></div>
               <div class="row-actions">${ui.urgencyBadge(r.urgency)}${ui.statusBadge(r.status)}</div>
             </div>
-            <p class="mb-0" dir="auto">${esc(r.description)}</p>
-            ${r.ai_summary ? `<div class="ai-box mt-2" dir="auto"><strong class="small">AI Summary (${esc(r.ai_source || "assist")}):</strong> <span class="small">${esc(r.ai_summary)}</span></div>` : ""}
+            <p class="mb-0"><bdi>${esc(r.description)}</bdi></p>
+            ${r.ai_summary ? `<div class="ai-box mt-2"><strong class="small">${esc(t("ben.aiSummaryLabel"))} (<bdi>${esc(r.ai_source || "assist")}</bdi>):</strong> <span class="small"><bdi>${esc(r.ai_summary)}</bdi></span></div>` : ""}
             ${renderStepper(r.status)}
-            ${r.handover_code ? `<div class="inline-alert success mt-3 mb-0" dir="ltr">${icon("key")}<span>Share this handover code upon delivery: <strong class="mono">${esc(r.handover_code)}</strong></span></div>` : ""}
-            ${r.review_reason ? `<div class="inline-alert info mt-3 mb-0" dir="auto"><span><strong>Decision explanation:</strong> ${esc(r.review_reason)}</span></div>` : ""}
+            ${r.handover_code ? `<div class="inline-alert success mt-3 mb-0">${icon("key")}<span>${esc(t("ben.handoverPrompt"))} <bdi class="mono"><strong>${esc(r.handover_code)}</strong></bdi></span></div>` : ""}
+            ${r.review_reason ? `<div class="inline-alert info mt-3 mb-0"><span><strong>${esc(t("ben.decisionLabel"))}</strong> <bdi>${esc(r.review_reason)}</bdi></span></div>` : ""}
             ${["Pending", "Needs Info"].includes(r.status) ? `
               <div class="row-actions mt-3">
                 <button type="button" class="btn btn-secondary btn-sm" data-edit-req="${r.id}">${esc(t("ben.editBtn"))}</button>

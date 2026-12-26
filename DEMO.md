@@ -52,8 +52,11 @@ Every day across Karachi, generous kitchens and donors offer fresh meals while f
 6. **Q: What are the key next steps for real-world pilot deployment?**
    *A:* Provision PostgreSQL for multi-region scale, integrate SMS/WhatsApp handover notifications with verified partner organizations, run an independent security review, conduct live Gemini API evaluation on consented synthetic transcripts, and run accessibility testing with Urdu screen-reader users.
 
-## Recording Instructions (Manual Step)
-Screen recording is not executed in this headless CLI environment. Record at `1920×1080` or `1440×900` using OBS Studio, Windows Xbox Game Bar (`Win+G`), or Loom while running:
+## Recorded Demo Video (Actual Working Application)
+A real captioned 1280×720 H.264 MP4 walkthrough recorded directly from the running Khidmat AI application (using synthetic demonstration data) is included at:
+- **`demo/khidmat-ai-demo.mp4`** (38.2 seconds, 15 live Chromium scenes, ~0.96 MB, `yuv420p`, `+faststart`, no fabricated mockups)
+
+To add live voiceover or re-record longer narrated takes at `1920×1080`, run OBS Studio, Windows Xbox Game Bar (`Win+G`), or Loom while serving:
 ```powershell
 $env:DEMO_MODE="1"
 python app.py

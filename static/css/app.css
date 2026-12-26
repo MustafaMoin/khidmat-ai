@@ -704,6 +704,16 @@ html[dir="rtl"] .card-title {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: calc(100% - 28px);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.sidebar-role-card:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(213, 173, 98, 0.55);
 }
 .role-avatar {
   width: 34px;
@@ -1377,6 +1387,14 @@ tbody tr:hover {
 .step-line.done {
   background: var(--emerald-700);
 }
+.step-node.terminal {
+  color: var(--ok-fg);
+  font-weight: 700;
+}
+.step-node.terminal .step-dot {
+  background: var(--ok-fg);
+  box-shadow: 0 0 0 3px var(--ok-bg);
+}
 
 /* Charts */
 .chart-svg {
@@ -1622,8 +1640,16 @@ tbody tr:hover {
   .topbar {
     gap: 8px;
   }
+  .table-wrap table {
+    min-width: 520px;
+  }
   .lang-select {
-    min-width: 92px;
+    min-width: 82px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+  .breadcrumb {
+    font-size: 12.5px;
   }
   .app-footer {
     padding: 14px 16px;
