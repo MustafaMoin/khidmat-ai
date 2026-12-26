@@ -23,7 +23,7 @@ Status Legend:
 ## AI Gate
 - [x] `COMPLETE AND VERIFIED` — Server-side Gemini REST integration (`x-goog-api-key`, `systemInstruction`, strict `responseSchema`, timeout, retries, prompt-injection defense, PII redaction, consent gate) tested with HTTP mocks
 - [x] `COMPLETE AND VERIFIED` — Deterministic EN / Roman Urdu / Urdu fallback tested live in backend tests and Chromium E2E
-- [x] `COMPLETE AND VERIFIED` — Live Google Gemini API call (`gemini-3.5-flash-lite`, verified with Roman Urdu + phone redaction, Urdu script + CNIC redaction, and prompt-injection defense; `gemini-2.5-flash` returned HTTP 404 on new keys and was replaced as default)
+- [x] `COMPLETE AND VERIFIED` — Live Google Gemini API call (`gemini-3.5-flash-lite`, verified both locally and on live Vercel production `dpl_FKM89BQb9EBvVK1rASsVynbCegdz` with Roman Urdu + phone redaction, Urdu script + CNIC redaction, and prompt-injection defense; `gemini-2.5-flash` returned HTTP 404 on new keys and was replaced as default)
 
 ## Security Gate
 - [x] `COMPLETE AND VERIFIED` — Email-or-username signup, optional display name, and 8+ char letter+number password rule (PBKDF2-HMAC-SHA256 600k iterations + legacy V5 rehash), lockout, IP rate limiting
@@ -43,7 +43,7 @@ Status Legend:
 - [x] `COMPLETE AND VERIFIED` — Full documentation suite (17 Markdown docs + 14 actual Chromium screenshots + `DEMO.md` + `SUBMISSION.md`)
 - [x] `COMPLETE AND VERIFIED` — Local Git repository initialized with clean commit and verified release ZIP archive
 - [x] `COMPLETE AND VERIFIED` — Published to GitHub repository (`https://github.com/MustafaMoin/khidmat-ai`, `main` branch pushed)
-- [x] `COMPLETE AND VERIFIED` — Live Vercel production deployment (`https://khidmat-ai-blue.vercel.app`, deployment `dpl_24a6S6yK874eyZxQCXiC91coNuyp`, HTTP 200 on `/`, `/css/app.css`, `/js/app.js`, `/api/health`, `/api/ready`, `/api/meta`, `POST /api/login` with `Secure` cookie, 0 runtime errors in `vc logs`, strict CSP & HSTS)
+- [x] `COMPLETE AND VERIFIED` — Live Vercel production deployment (`https://khidmat-ai-blue.vercel.app`, deployment `dpl_FKM89BQb9EBvVK1rASsVynbCegdz`, HTTP 200 on `/api/health`, `/api/ready`, `/api/meta` with `gemini_configured: true` & `gemini_model: "gemini-3.5-flash-lite"`, live `/api/ai/analyze` returning `source: "gemini"`, `POST /api/login` with `Secure; HttpOnly; SameSite=Strict` cookie, 0 runtime errors in `vercel logs`, strict CSP & HSTS)
 - [x] `COMPLETE AND VERIFIED` — Clean isolated Python venv verification (zero third-party runtime packages; `/api/health`, `/api/ready`, schema v2), asset budget (41.9 KB gzip), and local latency benchmark (13–18 ms p50)
 - [x] `COMPLETE AND VERIFIED` — Actual captioned H.264 demo video recorded from live Chromium app (`demo/khidmat-ai-demo.mp4`, 38.2s, humanized UI & captions)
 - [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Upload demo video to external host (YouTube/Vimeo) and paste URL in `SUBMISSION.md`

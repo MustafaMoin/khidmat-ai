@@ -1,25 +1,29 @@
-=== KHIDMAT AI V6.0.3 VERIFICATION (2026-12-27T04:18:23.1302365+05:00) ===
-GITHUB_REPO: https://github.com/MustafaMoin/khidmat-ai (main)
+=== KHIDMAT AI V6.0.4 VERIFICATION (2026-12-27T04:29:44+05:00) ===
+GITHUB_REPO: https://github.com/MustafaMoin/khidmat-ai (main, commit 25f4643)
 VERCEL_PROJECT: mustafamoin67-9659/khidmat-ai (prj_l8axAu62WegDOQeJjiGavkzfc7pw)
 VERCEL_LIVE_URL: https://khidmat-ai-blue.vercel.app
-VERCEL_DEPLOYMENT: dpl_24a6S6yK874eyZxQCXiC91coNuyp (READY, python3.12, iad1)
-AUTOMATED SUITE (python test_flow.py): Ran 30 tests in 10.933s - OK
-AUTOMATED SUITE (python -O test_flow.py): Ran 30 tests in 11.302s - OK
-LIVE VERCEL HTTP CHECKS:
-  - PUBLIC GET /: HTTP 200 (no Vercel login wall)
-  - GET /: HTTP 200, strict CSP (zero 'unsafe-inline'), HSTS, DENY, no-referrer
+VERCEL_DEPLOYMENT: dpl_FKM89BQb9EBvVK1rASsVynbCegdz (READY, python3.12, iad1)
+AUTOMATED SUITE (python test_flow.py): Ran 30 tests in 17.071s - OK
+AUTOMATED SUITE (python -O test_flow.py): Ran 30 tests in 23.705s - OK
+COMPILEALL (api khidmat tests): exit 0
+SECRET SCAN (git ls-files): SECRET_HITS=0, FORBIDDEN_TRACKED=[]
+LIVE VERCEL HTTP + GEMINI CHECKS (https://khidmat-ai-blue.vercel.app):
   - GET /api/health: HTTP 200 {"ok": true, "status": "healthy"}
   - GET /api/ready: HTTP 200 {"ok": true, "status": "ready", "schema_version": 2}
-  - GET /api/meta: HTTP 200 (demo_mode=true, gemini_configured=false, registration_enabled=true)
-  - HEAD /css/app.css: HTTP 200 (text/css; charset=utf-8)
-  - HEAD /js/app.js: HTTP 200 (text/javascript; charset=utf-8)
-  - POST /api/login: HTTP 200 (Set-Cookie HttpOnly; SameSite=Strict; Secure)
-  - vc logs -q level:error --since 5m: 0 errors
-LIVE VERCEL CHROMIUM CHECK (1440x900):
-  - LIVE_VERCEL_BROWSER_OK: 0 JS/CSP/console errors, 0 failed HTTP requests, login + admin dashboard verified
+  - GET /api/meta: HTTP 200 (demo_mode=true, gemini_configured=true, gemini_model="gemini-3.5-flash-lite", registration_enabled=true)
+  - Security headers: strict CSP (zero 'unsafe-inline'), HSTS enabled
+  - POST /api/login (beneficiary): HTTP 200 (csrf token returned; cookie HttpOnly; Secure; SameSite=Strict)
+  - POST /api/ai/analyze [ROMAN_URDU + fake phone]: HTTP 200 (source="gemini", model="gemini-3.5-flash-lite", hh=5, pii_redacted=["phone"], human_review_required=true, raw phone stripped)
+  - POST /api/ai/analyze [URDU + fake CNIC]: HTTP 200 (source="gemini", model="gemini-3.5-flash-lite", hh=5, pii_redacted=["cnic"], human_review_required=true, raw CNIC stripped)
+  - POST /api/ai/analyze [PROMPT_INJECTION]: HTTP 200 (source="gemini", model="gemini-3.5-flash-lite", flags=["prompt_injection_attempt", "possible_prompt_injection"], human_review_required=true, safe summary)
+  - POST /api/logout: HTTP 200
+  - vercel logs -q "level:error" --since 5m: 0 error records returned
+PRIOR V6.0.3 LIVE BROWSER CHECK (unchanged UI in v6.0.4):
+  - LIVE_VERCEL_BROWSER_OK (1440x900, 0 JS/CSP/console errors, 0 failed HTTP requests)
   - Screenshots: screenshots/15-live-vercel-login.png, screenshots/16-live-vercel-admin.png
-EXTERNAL ITEMS REMAINING:
-  - GEMINI_API_KEY not found locally; add in Vercel Project Settings > Environment Variables for live Gemini summaries (local summary fallback works now)
+EXTERNAL ITEMS REMAINING (OPTIONAL / GOVERNANCE):
   - Connect GitHub Login Connection in Vercel Account Settings for auto-deploy on push
+  - Optional: Enable Vercel 2FA in account authentication settings
   - Optional: Docker image build (Docker Desktop stopped by user preference)
   - Optional: Upload demo/khidmat-ai-demo.mp4 to YouTube/Vimeo and paste link into SUBMISSION.md
+  - Pre-pilot governance: Persistent DB (Docker/VPS or PostgreSQL) for real records, manual Urdu screen-reader pass, independent third-party security review

@@ -10,10 +10,10 @@ Khidmat AI has been upgraded from the V5 single-file prototype into a modular, s
 - **Packaging & Demo**: Clean local Git repository initialized (excluding secrets and DBs), complete 17-document Markdown suite, 14 actual Chromium screenshots, **recorded 38.2s H.264 demo video** (`demo/khidmat-ai-demo.mp4`), `DEMO.md` pitch/script/storyboard/Q&A, `SUBMISSION.md` Devpost package, and clean release archive at `D:\khidmat-ai\khidmat-ai-v6-release.zip`.
 
 ## Remaining External Items (Only External Credentials/Infrastructure)
-1. **Live Google Gemini API verification**: DONE (`gemini-3.5-flash-lite`, tested with Roman Urdu + phone redaction, Urdu + CNIC redaction, and prompt-injection defense). *(Default changed from `gemini-2.5-flash`, which returned HTTP 404 on new Google AI Studio keys.)*
+1. **Live Google Gemini API verification**: DONE (`gemini-3.5-flash-lite`, verified locally and live on Vercel production `dpl_FKM89BQb9EBvVK1rASsVynbCegdz` with Roman Urdu + phone redaction, Urdu + CNIC redaction, and prompt-injection defense). *(Default changed from `gemini-2.5-flash`, which returned HTTP 404 on new Google AI Studio keys.)*
 2. **Docker build execution**: Start Docker Desktop/Engine and run `docker compose up --build` (or push to GitHub Actions).
 3. **GitHub remote publication**: DONE (`https://github.com/MustafaMoin/khidmat-ai`, branch `main`).
-4. **Vercel deployment**: DONE — live at **`https://khidmat-ai-blue.vercel.app`** (project `mustafamoin67-9659/khidmat-ai`, deployment `dpl_24a6S6yK874eyZxQCXiC91coNuyp`; note `/tmp/khidmat.db` is ephemeral for demo preview — use Docker/VPS for persistent real records). Connect GitHub Login Connection in Vercel Account Settings if you want automatic deploys on every push.
+4. **Vercel deployment**: DONE — live at **`https://khidmat-ai-blue.vercel.app`** (project `mustafamoin67-9659/khidmat-ai`, deployment `dpl_FKM89BQb9EBvVK1rASsVynbCegdz`, `GEMINI_API_KEY` Secret + `GEMINI_MODEL=gemini-3.5-flash-lite` Config live-verified; note `/tmp/khidmat.db` is ephemeral for demo preview — use Docker/VPS for persistent real records). Connect GitHub Login Connection in Vercel Account Settings if you want automatic deploys on every push.
 5. **Devpost upload**: Upload `demo/khidmat-ai-demo.mp4` (or record a narrated version using `DEMO.md`), fill repository/deployment/video URLs in `SUBMISSION.md`, and submit manually.
 6. **Pre-pilot governance**: Complete independent security review and manual Urdu screen-reader (NVDA/VoiceOver) usability testing before onboarding real beneficiaries.
 
