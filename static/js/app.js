@@ -96,7 +96,7 @@
       return [
         { id: "overview", label: t("nav.overview"), ico: "grid" },
         { id: "requests", label: t("nav.requests"), ico: "inbox", badge: pendingCount || null },
-        { id: "allocations", label: t("nav.allocations"), ico: "sparkles", badge: matchCount || null },
+        { id: "allocations", label: t("nav.allocations"), ico: "check", badge: matchCount || null },
         { id: "donations", label: t("nav.donations"), ico: "package" },
         { id: "deliveries", label: t("nav.deliveries"), ico: "truck", badge: excCount || null },
         { id: "volunteers", label: t("nav.volunteers"), ico: "users" },
@@ -207,6 +207,7 @@
               <div class="field">
                 <label for="reg-name">${esc(t("username"))}</label>
                 <input id="reg-name" name="name" type="text" autocomplete="username" minlength="3" maxlength="32" required placeholder="e.g. karachi_helper">
+                <span class="hint">${esc(t("usernameHint"))}</span>
               </div>
               <div class="field">
                 <label for="reg-display">${esc(t("displayName"))}</label>
@@ -252,7 +253,7 @@
                   <button type="button" class="demo-chip" data-demo="admin">Admin<small>Operations Lead</small></button>
                   <button type="button" class="demo-chip" data-demo="donor">Donor<small>Al-Khair Kitchen</small></button>
                   <button type="button" class="demo-chip" data-demo="beneficiary">Beneficiary<small>Household Member</small></button>
-                  <button type="button" class="demo-chip" data-demo="volunteer">Volunteer<small>Bilal Q. · Rider</small></button>
+                  <button type="button" class="demo-chip" data-demo="volunteer">Volunteer<small>Bilal Q., Rider</small></button>
                 </div>
                 <p class="muted small mt-2 mb-0" dir="auto">${esc(t("demoPasswordNote"))}</p>
               </div>
@@ -501,7 +502,7 @@
           ${icon("shield")}
           <div>
             <strong>${esc(u.display_name)}</strong> (<span class="mono">@${esc(u.name)}</span>)<br>
-            <span class="small">${esc(t(`roles.${u.role}`, u.role))} · ${esc(u.service_area)}</span>
+            <span class="small">${esc(t(`roles.${u.role}`, u.role))}, ${esc(u.service_area)}</span>
           </div>
         </div>
         <form id="change-pw-form">
@@ -590,12 +591,12 @@
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <h1 class="page-title">Operations Command Center</h1>
-          <p class="page-desc">Live Karachi welfare coordination metrics, safety alerts, and human-approved allocation queues.</p>
+          <h1 class="page-title">Operations Overview</h1>
+          <p class="page-desc">Current Karachi requests, stock safety alerts, and matches waiting for approval.</p>
         </div>
         <div class="page-actions">
           <button type="button" class="btn btn-secondary" id="go-requests-btn">${icon("inbox")} Review Queue (${a.pending_requests})</button>
-          <button type="button" class="btn btn-primary" id="go-alloc-btn">${icon("sparkles")} Allocation Review (${matches.length})</button>
+          <button type="button" class="btn btn-primary" id="go-alloc-btn">${icon("check")} Allocation Review (${matches.length})</button>
         </div>
       </div>
 
@@ -610,7 +611,7 @@
         </div>` : ""}
 
       <div class="kpi-grid">
-        ${kpiCard("Total Requests", a.total_requests, `${a.pending_requests} pending · ${a.approved_requests} approved`, "inbox")}
+        ${kpiCard("Total Requests", a.total_requests, `${a.pending_requests} pending, ${a.approved_requests} approved`, "inbox")}
         ${kpiCard("Available Inventory", a.available_stock, `${a.allocated_stock} units allocated (${a.utilization_rate}%)`, "package", "gold")}
         ${kpiCard("Deliveries in Progress", a.in_progress_deliveries, `${a.pending_pickups} awaiting pickup`, "truck")}
         ${kpiCard("Completed Deliveries", a.completed_deliveries, `${a.fulfillment_rate}% fulfillment rate`, "check")}
@@ -619,7 +620,7 @@
       <div class="grid-2">
         <section class="card">
           <div class="card-head">
-            <div><h2 class="card-title">Request vs Delivery Trend</h2><p class="card-sub">Past 7 days (derived directly from database timestamps)</p></div>
+            <div><h2 class="card-title">Request vs Delivery Trend</h2><p class="card-sub">Past 7 days from recorded timestamps</p></div>
           </div>
           ${charts.trendChart(a.trend)}
         </section>
@@ -645,7 +646,7 @@
           </div>
           ${audit.length
             ? `<div class="table-wrap"><table><thead><tr><th>Event</th><th>Actor</th><th>Detail</th><th>Time</th></tr></thead><tbody>
-                ${audit.map((x) => `<tr><td class="mono">${esc(x.event)}</td><td>${esc(x.actor_name)}</td><td class="small">${esc(x.detail || "—")}</td><td class="small muted">${esc(ui.formatDate(x.created_at))}</td></tr>`).join("")}
+                ${audit.map((x) => `<tr><td class="mono">${esc(x.event)}</td><td>${esc(x.actor_name)}</td><td class="small">${esc(x.detail || "None")}</td><td class="small muted">${esc(ui.formatDate(x.created_at))}</td></tr>`).join("")}
               </tbody></table></div>`
             : ui.emptyState("No audit entries yet", "Operational actions will appear here.", "shield")}
         </section>
@@ -696,11 +697,11 @@
               <tbody>
                 ${pg.items.map((r) => `
                   <tr>
-                    <td class="mono cell-primary">${esc(r.ref_code)}<span class="cell-meta">${esc(r.language.toUpperCase())}</span></td>
+                    <td class="mono cell-primary">${esc(r.ref_code)}<span class="cell-meta">${esc(ui.langLabel(r.language))}</span>${r.is_demo ? ' <span class="badge badge-gold">Demo</span>' : ""}</td>
                     <td>
                       <div class="cell-primary" dir="auto">${esc(r.description)}</div>
-                      <span class="cell-meta">${icon("mapPin")} ${esc(r.area)} · Household of ${r.household_size} · ${esc(ui.formatDate(r.created_at))}</span>
-                      ${r.duplicate_of ? `<span class="badge badge-warn mt-2">Possible Duplicate of #${r.duplicate_of}</span>` : ""}
+                      <span class="cell-meta">${icon("mapPin")} ${esc(r.area)}, household of ${r.household_size}, ${esc(ui.formatDate(r.created_at))}</span>
+                      ${r.duplicate_of ? `<span class="badge badge-warn mt-2">Possible duplicate of #${r.duplicate_of}</span>` : ""}
                       ${r.review_reason ? `<span class="cell-meta">Decision: ${esc(r.review_reason)}</span>` : ""}
                     </td>
                     <td class="tabular">${esc(catLabel(r.category))}<span class="cell-meta">${r.quantity_allocated}/${r.quantity} ${esc(r.unit)} allocated</span></td>
@@ -708,7 +709,7 @@
                     <td>${ui.statusBadge(r.status)}</td>
                     <td>
                       <div class="row-actions">
-                        <button type="button" class="btn btn-secondary btn-sm" data-ai-req="${r.id}">${icon("sparkles")} AI Triage</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-ai-req="${r.id}">${icon("sparkles")} Summarize</button>
                         ${!["Assigned", "Pickup Confirmed", "In Transit", "Delivered", "Withdrawn"].includes(r.status)
                           ? `<button type="button" class="btn btn-primary btn-sm" data-review-req="${r.id}">Review</button>`
                           : ""}
@@ -797,11 +798,11 @@
     const req = (state.data.requests || []).find((r) => r.id === reqId);
     if (!req) return;
     ui.openModal({
-      title: `AI Triage Assist · ${req.ref_code}`,
+      title: `Summarize Request ${req.ref_code}`,
       bodyHtml: `
-        <p class="small muted">Analyze this request with PII redaction enabled. ${state.meta.gemini_configured ? "Google Gemini API is configured." : "Gemini key is not set; local multilingual fallback will be used transparently."}</p>
-        <div class="inline-alert info">${icon("shield")}<span>AI never approves, scores eligibility, or denies welfare requests.</span></div>
-        <div id="admin-ai-output"><button type="button" class="btn btn-primary btn-block" id="run-admin-ai">${icon("sparkles")} Confirm Consent & Analyze</button></div>`,
+        <p class="small muted">Personal details are stripped first. ${state.meta.gemini_configured ? "Google Gemini is connected." : "Gemini is not connected, so a local summary will be used."}</p>
+        <div class="inline-alert info">${icon("shield")}<span>Summaries never approve, rank, or deny assistance.</span></div>
+        <div id="admin-ai-output"><button type="button" class="btn btn-primary btn-block" id="run-admin-ai">${icon("sparkles")} Confirm & Summarize</button></div>`,
       onMount: (root) => {
         root.querySelector("#run-admin-ai").onclick = async (ev) => {
           ev.target.disabled = true;
@@ -824,27 +825,27 @@
 
   function renderAiResultCard(res) {
     const srcBadge = res.source === "gemini"
-      ? `<span class="badge badge-ok">Live Gemini · ${esc(res.model || "")}</span>`
-      : `<span class="badge badge-gold">Deterministic Fallback</span>`;
+      ? `<span class="badge badge-ok">Gemini (${esc(res.model || "live")})</span>`
+      : `<span class="badge badge-gold">Local summary</span>`;
     const dupes = res.potential_duplicates || [];
     const pii = res.pii_redacted || [];
     return `
       <div class="ai-box">
         <div class="ai-box-head">
-          <strong>Structured Triage Summary</strong>
+          <strong>Request Summary</strong>
           ${srcBadge}
         </div>
         <p class="mb-0" dir="auto">${esc(res.english_summary)}</p>
         <div class="ai-meta-tags">
-          <span class="badge badge-emerald">Lang: ${esc(res.language_detected)}</span>
+          <span class="badge badge-emerald">Language: ${esc(ui.langLabel(res.language_detected))}</span>
           <span class="badge badge-info">Category: ${esc(catLabel(res.category_suggested))}</span>
           <span class="badge badge-muted">Urgency cue: ${esc(res.urgency_signal)}</span>
           ${res.extracted_quantity ? `<span class="badge badge-muted">Qty hint: ${res.extracted_quantity}</span>` : ""}
           ${res.extracted_area ? `<span class="badge badge-muted">Area: ${esc(res.extracted_area)}</span>` : ""}
-          ${pii.length ? `<span class="badge badge-ok">PII Redacted: ${esc(pii.join(", "))}</span>` : ""}
-          ${(res.safety_flags || []).map((fl) => `<span class="badge badge-danger">Flag: ${esc(fl)}</span>`).join("")}
+          ${pii.length ? `<span class="badge badge-ok">Hidden before send: ${esc(pii.join(", "))}</span>` : ""}
+          ${(res.safety_flags || []).map((fl) => `<span class="badge badge-danger">Review flag: ${esc(fl.replace(/_/g, " "))}</span>`).join("")}
         </div>
-        ${dupes.length ? `<div class="inline-alert warn mt-3 mb-0">${icon("alert")}<span>Potential open duplicate(s): ${dupes.map((d) => `${esc(d.ref_code)} (${Math.round(d.similarity * 100)}%)`).join(", ")}</span></div>` : ""}
+        ${dupes.length ? `<div class="inline-alert warn mt-3 mb-0">${icon("alert")}<span>Possible open duplicate: ${dupes.map((d) => `${esc(d.ref_code)} (${Math.round(d.similarity * 100)}%)`).join(", ")}</span></div>` : ""}
         <p class="cell-meta mt-2 mb-0">${esc(res.disclaimer)}</p>
       </div>`;
   }
@@ -858,14 +859,14 @@
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <h1 class="page-title">Explainable Allocation Review</h1>
-          <p class="page-desc">Deterministic, fairness-checked recommendations (urgency, wait time, household need, category, Karachi proximity, FEFO expiry). Every dispatch requires human approval.</p>
+          <h1 class="page-title">Allocation Review</h1>
+          <p class="page-desc">Clear, rule-based matches ranked by urgency, wait time, household size, category, area, and expiry. Staff approve every dispatch.</p>
         </div>
       </div>
 
       <section class="card">
         <div class="card-head">
-          <div><h2 class="card-title">Recommended Matches (${matches.length})</h2><p class="card-sub">No protected attributes (religion, ethnicity, gender, politics) are ever used.</p></div>
+          <div><h2 class="card-title">Suggested Matches (${matches.length})</h2><p class="card-sub">Scoring never uses religion, ethnicity, gender, or politics.</p></div>
         </div>
         ${matches.length
           ? matches.map((m, idx) => `
@@ -873,10 +874,10 @@
               <div>${charts.scoreRing(m.score)}<div class="score-ring-lbl">Score / 100</div></div>
               <div>
                 <div class="row-actions">
-                  <span class="mono cell-primary">${esc(m.request_ref)}</span>
-                  <span class="muted">&larr;</span>
                   <span class="mono cell-primary">${esc(m.donation_ref)}</span>
-                  <span class="badge ${m.fulfillment_type === "full" ? "badge-ok" : "badge-gold"}">${m.fulfillment_type === "full" ? "Full Fulfillment" : "Partial Fulfillment"}</span>
+                  <span class="muted small">to</span>
+                  <span class="mono cell-primary">${esc(m.request_ref)}</span>
+                  <span class="badge ${m.fulfillment_type === "full" ? "badge-ok" : "badge-gold"}">${m.fulfillment_type === "full" ? "Full match" : "Partial match"}</span>
                   ${ui.urgencyBadge(m.urgency)}
                 </div>
                 <p class="small mt-2 mb-0">${esc(m.reason)}</p>
@@ -885,10 +886,10 @@
                   <div class="factor-item">Wait (${m.factors.hours_waiting}h): <strong>${m.factors.wait_time}/20</strong><div class="bar-track"><div class="bar-fill info" data-pct="${(m.factors.wait_time / 20) * 100}"></div></div></div>
                   <div class="factor-item">Household (${m.household_size}): <strong>${m.factors.household_need}/10</strong><div class="bar-track"><div class="bar-fill" data-pct="${(m.factors.household_need / 10) * 100}"></div></div></div>
                   <div class="factor-item">Category Match: <strong>${m.factors.category_match}/15</strong><div class="bar-track"><div class="bar-fill" data-pct="${(m.factors.category_match / 15) * 100}"></div></div></div>
-                  <div class="factor-item">Area (${esc(m.factors.area_relation)}): <strong>${m.factors.area_proximity}/15</strong><div class="bar-track"><div class="bar-fill gold" data-pct="${(m.factors.area_proximity / 15) * 100}"></div></div></div>
-                  <div class="factor-item">FEFO Expiry: <strong>${m.factors.fefo_expiry}/10</strong><div class="bar-track"><div class="bar-fill gold" data-pct="${(m.factors.fefo_expiry / 10) * 100}"></div></div></div>
+                  <div class="factor-item">${esc(ui.areaRelationLabel(m.factors.area_relation))}: <strong>${m.factors.area_proximity}/15</strong><div class="bar-track"><div class="bar-fill gold" data-pct="${(m.factors.area_proximity / 15) * 100}"></div></div></div>
+                  <div class="factor-item">Expiry Priority: <strong>${m.factors.fefo_expiry}/10</strong><div class="bar-track"><div class="bar-fill gold" data-pct="${(m.factors.fefo_expiry / 10) * 100}"></div></div></div>
                 </div>
-                <p class="cell-meta mt-2 mb-0">Stock available: ${m.available_stock} ${esc(m.unit)} · Remaining need: ${m.remaining_need} ${esc(m.unit)} · ${esc(m.donation_area)} &rarr; ${esc(m.request_area)}</p>
+                <p class="cell-meta mt-2 mb-0">Stock: ${m.available_stock} ${esc(m.unit)}, Need: ${m.remaining_need} ${esc(m.unit)}, Route: ${esc(m.donation_area)} to ${esc(m.request_area)}</p>
               </div>
               <form class="match-action-box" data-match-form="${idx}">
                 <input type="hidden" name="request" value="${m.request}">
@@ -916,10 +917,10 @@
           ? `<form id="manual-alloc-form">
               <div class="form-grid-3">
                 <div class="field"><label for="ma-req">Request</label>
-                  <select id="ma-req" name="request" required>${openReqs.map((r) => `<option value="${r.id}">${esc(r.ref_code)} · ${esc(catLabel(r.category))} · ${r.quantity - r.quantity_allocated} ${esc(r.unit)} left (${esc(r.area)})</option>`).join("")}</select>
+                  <select id="ma-req" name="request" required>${openReqs.map((r) => `<option value="${r.id}">${esc(r.ref_code)} (${esc(catLabel(r.category))}, ${r.quantity - r.quantity_allocated} ${esc(r.unit)} left, ${esc(r.area)})</option>`).join("")}</select>
                 </div>
                 <div class="field"><label for="ma-don">Donation</label>
-                  <select id="ma-don" name="donation" required>${availDons.map((d) => `<option value="${d.id}">${esc(d.ref_code)} · ${esc(catLabel(d.category))} · ${d.quantity} ${esc(d.unit)} (${esc(d.area)})</option>`).join("")}</select>
+                  <select id="ma-don" name="donation" required>${availDons.map((d) => `<option value="${d.id}">${esc(d.ref_code)} (${esc(catLabel(d.category))}, ${d.quantity} ${esc(d.unit)}, ${esc(d.area)})</option>`).join("")}</select>
                 </div>
                 <div class="field"><label for="ma-vol">Volunteer</label>
                   <select id="ma-vol" name="volunteer" required>${volunteers.map((v) => `<option value="${v.id}">${esc(v.display_name)}</option>`).join("")}</select>
@@ -1025,12 +1026,12 @@
                 ${pg.items.map((d) => {
                   const pct = d.quantity_initial ? Math.round((d.quantity / d.quantity_initial) * 100) : 0;
                   return `<tr>
-                    <td class="mono cell-primary">${esc(d.ref_code)}</td>
-                    <td><div class="cell-primary">${esc(d.description)}</div><span class="cell-meta">${esc(catLabel(d.category))} · ${esc(d.area)} · ${esc(d.donor_label || "")}</span>${d.handling_notes ? `<span class="cell-meta">Handling: ${esc(d.handling_notes)}</span>` : ""}</td>
+                    <td class="mono cell-primary">${esc(d.ref_code)}${d.is_demo ? '<br><span class="badge badge-gold">Demo</span>' : ""}</td>
+                    <td><div class="cell-primary">${esc(d.description)}</div><span class="cell-meta">${esc(catLabel(d.category))}, ${esc(d.area)}${d.donor_label ? `, ${esc(d.donor_label)}` : ""}</span>${d.handling_notes ? `<span class="cell-meta">Handling: ${esc(d.handling_notes)}</span>` : ""}</td>
                     <td class="tabular"><strong>${d.quantity}</strong> / ${d.quantity_initial} ${esc(d.unit)}<div class="bar-track mt-2"><div class="bar-fill" data-pct="${pct}"></div></div></td>
-                    <td>${ui.expiryBadge(d.expires_at, d.status)}<span class="cell-meta">${esc(d.pickup_window || "—")}</span></td>
+                    <td>${ui.expiryBadge(d.expires_at, d.status)}<span class="cell-meta">${esc(d.pickup_window || "Not set")}</span></td>
                     <td>${ui.statusBadge(d.status)}</td>
-                    <td>${["Available", "Partially Allocated"].includes(d.status) ? `<button type="button" class="btn btn-danger btn-sm" data-wd-don="${d.id}">Withdraw</button>` : "—"}</td>
+                    <td>${["Available", "Partially Allocated"].includes(d.status) ? `<button type="button" class="btn btn-danger btn-sm" data-wd-don="${d.id}">Withdraw</button>` : '<span class="muted small">Closed</span>'}</td>
                   </tr>`;
                 }).join("")}
               </tbody>
@@ -1084,8 +1085,8 @@
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <h1 class="page-title">Deliveries & Exception Resolution</h1>
-          <p class="page-desc">Monitor Assigned &rarr; Pickup Confirmed &rarr; In Transit &rarr; Delivered lifecycle and resolve exceptions safely.</p>
+          <h1 class="page-title">Deliveries & Exceptions</h1>
+          <p class="page-desc">Track each stage from Assigned to Delivered and resolve reported issues.</p>
         </div>
       </div>
       <section class="card">
@@ -1103,8 +1104,8 @@
                 ${pg.items.map((dl) => `
                   <tr>
                     <td class="mono cell-primary">${esc(dl.ref_code)}<span class="cell-meta">Code: ${esc(dl.handover_code)}</span></td>
-                    <td class="small">${esc(dl.donation_ref)} &rarr; ${esc(dl.request_ref)}<span class="cell-meta">${dl.quantity} ${esc(dl.unit)} · ${esc(catLabel(dl.category))}</span></td>
-                    <td class="small">${esc(dl.donation_area)} &rarr; ${esc(dl.request_area)}</td>
+                    <td class="small">${esc(dl.donation_ref)} to ${esc(dl.request_ref)}<span class="cell-meta">${dl.quantity} ${esc(dl.unit)}, ${esc(catLabel(dl.category))}</span></td>
+                    <td class="small">${esc(dl.donation_area)} to ${esc(dl.request_area)}</td>
                     <td class="small">${esc(dl.volunteer_name)}</td>
                     <td>${ui.statusBadge(dl.status)}${dl.issue_note ? `<span class="cell-meta">${esc(dl.issue_note)}</span>` : ""}</td>
                     <td>${!["Delivered", "Cancelled"].includes(dl.status) ? `<button type="button" class="btn btn-secondary btn-sm" data-resolve-del="${dl.id}">Resolve / Reassign</button>` : `<span class="cell-meta">${esc(ui.formatDate(dl.delivered_at || dl.updated_at))}</span>`}</td>
@@ -1184,7 +1185,7 @@
           ? vols.map((v) => `
             <article class="task-card">
               <div class="card-head mb-0">
-                <div><div class="cell-primary">${esc(v.display_name)}</div><span class="cell-meta">@${esc(v.name)} · ${esc(v.service_area)}</span></div>
+                <div><div class="cell-primary">${esc(v.display_name)}</div><span class="cell-meta">@${esc(v.name)}, ${esc(v.service_area)}</span></div>
                 <span class="badge ${v.is_active ? "badge-ok" : "badge-muted"}">${v.is_active ? "Active" : "Inactive"}</span>
               </div>
               <div class="grid-2 mt-2">
@@ -1201,12 +1202,12 @@
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <h1 class="page-title">Impact & Operations Analytics</h1>
-          <p class="page-desc">Every metric is calculated directly from live SQLite records — zero fabricated statistics.</p>
+          <h1 class="page-title">Analytics</h1>
+          <p class="page-desc">Figures update live from recorded requests, donations, and deliveries.</p>
         </div>
         <a class="btn btn-secondary" href="/api/audit/export">${icon("download")} ${esc(t("common.exportCsv"))}</a>
       </div>
-      ${a.is_synthetic_demo ? `<div class="inline-alert info">${icon("alert")}<span><strong>Disclosure:</strong> Figures include clearly labeled synthetic demonstration records.</span></div>` : ""}
+      ${a.is_synthetic_demo ? `<div class="inline-alert info">${icon("alert")}<span><strong>Note:</strong> Figures include sample demo records.</span></div>` : ""}
       <div class="kpi-grid">
         ${kpiCard("Fulfillment Rate", `${a.fulfillment_rate}%`, `${a.fulfilled_requests} delivered requests`, "check")}
         ${kpiCard("Stock Utilization", `${a.utilization_rate}%`, `${a.allocated_stock} units assigned`, "package", "gold")}
@@ -1437,11 +1438,11 @@
                 const pct = d.quantity_initial ? Math.round((d.quantity / d.quantity_initial) * 100) : 0;
                 return `<tr>
                   <td class="mono cell-primary">${esc(d.ref_code)}</td>
-                  <td><div class="cell-primary">${esc(d.description)}</div><span class="cell-meta">${esc(catLabel(d.category))} · ${esc(d.area)} · ${esc(d.pickup_window || "Flexible")}</span></td>
+                  <td><div class="cell-primary">${esc(d.description)}</div><span class="cell-meta">${esc(catLabel(d.category))}, ${esc(d.area)}, ${esc(d.pickup_window || "Flexible")}</span></td>
                   <td class="tabular"><strong>${d.quantity}</strong>/${d.quantity_initial} ${esc(d.unit)}<div class="bar-track mt-2"><div class="bar-fill" data-pct="${pct}"></div></div></td>
                   <td>${ui.expiryBadge(d.expires_at, d.status)}</td>
                   <td>${ui.statusBadge(d.status)}</td>
-                  <td>${["Available", "Partially Allocated"].includes(d.status) ? `<button type="button" class="btn btn-danger btn-sm" data-wd-don="${d.id}">Withdraw</button>` : "—"}</td>
+                  <td>${["Available", "Partially Allocated"].includes(d.status) ? `<button type="button" class="btn btn-danger btn-sm" data-wd-don="${d.id}">Withdraw</button>` : '<span class="muted small">Closed</span>'}</td>
                 </tr>`;
               }).join("")}
             </tbody></table></div>`
@@ -1507,7 +1508,7 @@
           ? reqs.slice(0, 3).map((r) => `
             <article class="task-card mt-2">
               <div class="card-head mb-0">
-                <div><span class="mono cell-primary">${esc(r.ref_code)}</span> · ${esc(catLabel(r.category))} (${r.quantity} ${esc(r.unit)})</div>
+                <div><span class="mono cell-primary">${esc(r.ref_code)}</span> ${r.is_demo ? '<span class="badge badge-gold">Demo</span> ' : ""}${esc(catLabel(r.category))} (${r.quantity} ${esc(r.unit)})</div>
                 ${ui.statusBadge(r.status)}
               </div>
               <p class="small mb-0">${esc(r.description)}</p>
@@ -1609,7 +1610,7 @@
         if (res.extracted_area && (state.meta.karachi_areas || []).includes(res.extracted_area)) {
           document.getElementById("rq-area").value = res.extracted_area;
         }
-        ui.toast(res.source === "gemini" ? "Analyzed with Google Gemini." : "Analyzed with local multilingual fallback.", "success");
+        ui.toast(res.source === "gemini" ? "Summary ready (Gemini)." : "Summary ready (local mode).", "success");
       } catch (err) {
         ui.toast(err.message, "error");
       } finally {
@@ -1657,11 +1658,11 @@
         ? reqs.map((r) => `
           <article class="card">
             <div class="card-head">
-              <div><span class="mono cell-primary">${esc(r.ref_code)}</span> · <strong>${esc(catLabel(r.category))}</strong><span class="cell-meta">${esc(r.area)} · ${r.quantity_allocated}/${r.quantity} ${esc(r.unit)} · Household of ${r.household_size} · ${esc(ui.formatDate(r.created_at))}</span></div>
+              <div><span class="mono cell-primary">${esc(r.ref_code)}</span> ${r.is_demo ? '<span class="badge badge-gold">Demo</span> ' : ""}<strong>${esc(catLabel(r.category))}</strong><span class="cell-meta">${esc(r.area)}, ${r.quantity_allocated}/${r.quantity} ${esc(r.unit)}, household of ${r.household_size}, ${esc(ui.formatDate(r.created_at))}</span></div>
               <div class="row-actions">${ui.urgencyBadge(r.urgency)}${ui.statusBadge(r.status)}</div>
             </div>
             <p class="mb-0"><bdi>${esc(r.description)}</bdi></p>
-            ${r.ai_summary ? `<div class="ai-box mt-2"><strong class="small">${esc(t("ben.aiSummaryLabel"))} (<bdi>${esc(r.ai_source || "assist")}</bdi>):</strong> <span class="small"><bdi>${esc(r.ai_summary)}</bdi></span></div>` : ""}
+            ${r.ai_summary ? `<div class="ai-box mt-2"><strong class="small">${esc(t("ben.aiSummaryLabel"))} (<bdi>${esc(ui.aiSourceLabel(r.ai_source))}</bdi>):</strong> <span class="small"><bdi>${esc(r.ai_summary)}</bdi></span></div>` : ""}
             ${renderStepper(r.status)}
             ${r.handover_code ? `<div class="inline-alert success mt-3 mb-0">${icon("key")}<span>${esc(t("ben.handoverPrompt"))} <bdi class="mono"><strong>${esc(r.handover_code)}</strong></bdi></span></div>` : ""}
             ${r.review_reason ? `<div class="inline-alert info mt-3 mb-0"><span><strong>${esc(t("ben.decisionLabel"))}</strong> <bdi>${esc(r.review_reason)}</bdi></span></div>` : ""}
@@ -1768,16 +1769,16 @@
 
     root.innerHTML = `
       <div class="page-header">
-        <div><h1 class="page-title">${activeOnly ? "Active Delivery Tasks" : "Delivery History"}</h1><p class="page-desc">${activeOnly ? "Enforced flow: Assigned &rarr; Pickup Confirmed &rarr; In Transit &rarr; Delivered." : "Completed and closed assignments."}</p></div>
+        <div><h1 class="page-title">${activeOnly ? "Active Delivery Tasks" : "Delivery History"}</h1><p class="page-desc">${activeOnly ? "Steps: Assigned, Pickup Confirmed, In Transit, then Delivered." : "Completed and closed assignments."}</p></div>
       </div>
       ${list.length
         ? `<div class="grid-2">${list.map((d) => `
           <article class="task-card">
             <div class="card-head mb-0">
-              <div><span class="mono cell-primary">${esc(d.ref_code)}</span><span class="cell-meta">${esc(catLabel(d.category))} · ${d.quantity} ${esc(d.unit)}</span></div>
+              <div><span class="mono cell-primary">${esc(d.ref_code)}</span><span class="cell-meta">${esc(catLabel(d.category))}, ${d.quantity} ${esc(d.unit)}</span></div>
               ${ui.statusBadge(d.status)}
             </div>
-            <div class="task-route">${icon("mapPin")} <span>${esc(d.pickup_area)} &rarr; ${esc(d.dropoff_area)}</span></div>
+            <div class="task-route">${icon("mapPin")} <span>${esc(d.pickup_area)} to ${esc(d.dropoff_area)}</span></div>
             <div class="small"><strong>Handover code:</strong> <span class="mono">${esc(d.handover_code)}</span></div>
             <div class="small muted"><strong>Instructions:</strong> ${esc(d.pickup_instructions || d.handling_notes || "Follow standard food safety guidelines.")}</div>
             ${d.pickup_window ? `<div class="small muted"><strong>Pickup window:</strong> ${esc(d.pickup_window)}</div>` : ""}

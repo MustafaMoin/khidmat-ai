@@ -102,7 +102,7 @@
           <text x="0" y="${y + 15}" fill="#2F463F" font-size="12.5" font-weight="600">${esc(labels[k] || k)}</text>
           <rect x="125" y="${y + 4}" width="240" height="14" rx="7" fill="#ECE9DF"/>
           <rect x="125" y="${y + 4}" width="${stockW.toFixed(1)}" height="14" rx="7" fill="#1D6B54"/>
-          <text x="378" y="${y + 15}" fill="#142822" font-size="12" font-weight="600">${item.available_stock} units · ${item.requests} req</text>
+          <text x="378" y="${y + 15}" fill="#142822" font-size="12" font-weight="600">${item.available_stock} units, ${item.requests} req</text>
         </g>`;
       })
       .join("");

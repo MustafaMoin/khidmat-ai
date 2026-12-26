@@ -918,7 +918,7 @@ class KhidmatService:
 
             self._audit(
                 conn, session["user_id"], session["role"], "allocation.approved", "delivery", del_id,
-                f"{del_ref}: {alloc_qty} {req['unit']} from {don['ref_code']} -> {req['ref_code']} (score {score_info['score']}); {approval_reason}",
+                f"{del_ref}: {alloc_qty} {req['unit']} from {don['ref_code']} to {req['ref_code']} (score {score_info['score']}); {approval_reason}",
                 ip_address,
             )
             self._notify(
@@ -968,7 +968,7 @@ class KhidmatService:
             current = dl["status"]
             if target_status not in DELIVERY_TRANSITIONS.get(current, set()):
                 raise AppError(
-                    f"Invalid delivery transition: '{current}' -> '{target_status}'.",
+                    f"Cannot change delivery status from '{current}' to '{target_status}'.",
                     status_code=400, code="invalid_transition",
                 )
 
@@ -1014,7 +1014,7 @@ class KhidmatService:
             event = f"delivery.{target_status.lower().replace(' ', '_')}"
             self._audit(
                 conn, session["user_id"], session["role"], event, "delivery", delivery_id,
-                f"{dl['ref_code']}: {current} -> {target_status}" + (f" | {note}" if note else ""),
+                f"{dl['ref_code']}: {current} to {target_status}" + (f" | {note}" if note else ""),
                 ip_address,
             )
 

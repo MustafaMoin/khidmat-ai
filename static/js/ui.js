@@ -49,8 +49,29 @@
     return `<span class="badge badge-muted">${esc(t("ben.urg1", "Standard"))}</span>`;
   }
 
+  function langLabel(code) {
+    const map = { en: "English", ur: "Urdu", roman_ur: "Roman Urdu", mixed: "Mixed" };
+    return map[code] || String(code || "English");
+  }
+
+  function areaRelationLabel(code) {
+    const map = {
+      exact_area: "Same area",
+      adjacent_zone: "Nearby area",
+      city_wide: "City-wide",
+      cross_town: "Cross-town",
+    };
+    return map[code] || "Area";
+  }
+
+  function aiSourceLabel(source) {
+    if (source === "gemini") return "Gemini";
+    if (source === "deterministic_fallback") return "Local summary";
+    return source ? String(source) : "Summary";
+  }
+
   function formatDate(iso) {
-    if (!iso) return "—";
+    if (!iso) return "Not set";
     try {
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return esc(iso);
@@ -67,7 +88,7 @@
 
   function expiryBadge(expiresAt, status) {
     if (!expiresAt) return '<span class="cell-meta">Non-expiring</span>';
-    if (status === "Expired") return '<span class="badge badge-danger">Expired · Blocked</span>';
+    if (status === "Expired") return '<span class="badge badge-danger">Expired, blocked</span>';
     const msLeft = new Date(expiresAt).getTime() - Date.now();
     if (msLeft <= 0) return '<span class="badge badge-danger">Expired</span>';
     const hrs = Math.round(msLeft / 36e5);
@@ -170,7 +191,7 @@
   function renderPagination(p, idPrefix) {
     if (p.total <= 10 && p.totalPages === 1) return "";
     return `<div class="pagination">
-      <span>${esc(t("common.showing"))} <strong>${p.start}–${p.end}</strong> ${esc(t("common.of"))} <strong>${p.total}</strong></span>
+      <span>${esc(t("common.showing"))} <strong>${p.start} to ${p.end}</strong> ${esc(t("common.of"))} <strong>${p.total}</strong></span>
       <div class="pagination-btns">
         <button type="button" class="btn btn-secondary btn-sm" id="${idPrefix}-prev" ${p.page <= 1 ? "disabled" : ""}>${esc(t("common.prev"))}</button>
         <button type="button" class="btn btn-secondary btn-sm" id="${idPrefix}-next" ${p.page >= p.totalPages ? "disabled" : ""}>${esc(t("common.next"))}</button>
@@ -184,6 +205,9 @@
     urgencyBadge,
     expiryBadge,
     formatDate,
+    langLabel,
+    areaRelationLabel,
+    aiSourceLabel,
     toast,
     openModal,
     closeModal,

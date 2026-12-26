@@ -124,28 +124,28 @@ def score_match_pair(req: dict[str, Any], don: dict[str, Any], available_qty: in
 
     reasons = [f"Category match ({req['category'].replace('_', ' ')})"]
     if area_label == "exact_area":
-        reasons.append(f"Same service area ({don['area']})")
+        reasons.append(f"Same area ({don['area']})")
     elif area_label == "adjacent_zone":
-        reasons.append(f"Adjacent Karachi zone ({don['area']} -> {req['area']})")
+        reasons.append(f"Nearby zone ({don['area']} to {req['area']})")
     elif area_label == "city_wide":
-        reasons.append("City-wide compatibility")
+        reasons.append("City-wide match")
     else:
-        reasons.append(f"Cross-town dispatch ({don['area']} -> {req['area']}); verify transport")
+        reasons.append(f"Cross-town dispatch ({don['area']} to {req['area']}), check transport")
 
     if int(req.get("urgency") or 1) == 3:
-        reasons.append("Critical self-reported urgency")
+        reasons.append("Marked critical")
     elif int(req.get("urgency") or 1) == 2:
-        reasons.append("Urgent request")
+        reasons.append("Marked urgent")
     if priority["hours_waiting"] >= 6:
         reasons.append(f"Waiting {priority['hours_waiting']}h")
     if fefo_label.startswith("urgent_expiry"):
-        reasons.append("FEFO priority: expiring soon — dispatch promptly")
+        reasons.append("Expiring soon, dispatch first")
     elif fefo_label.startswith("soon_expiry"):
-        reasons.append("FEFO priority: perishable batch within 24h")
+        reasons.append("Perishable batch due within 24h")
     if fulfillment == "partial":
-        reasons.append(f"Partial fulfillment ({rec_qty}/{remaining_need} remaining units)")
+        reasons.append(f"Partial match ({rec_qty} of {remaining_need} units)")
     else:
-        reasons.append(f"Full fulfillment ({rec_qty} units)")
+        reasons.append(f"Full match ({rec_qty} units)")
 
     return {
         "request": int(req["id"]),
@@ -174,8 +174,8 @@ def score_match_pair(req: dict[str, Any], don: dict[str, Any], available_qty: in
             "fefo_expiry": fefo_score,
             "expiry_status": fefo_label,
         },
-        "reason": "; ".join(reasons),
-        "fairness_note": "Deterministic scoring uses only need, wait time, stock, compatibility, proximity, and expiry. No protected attributes used.",
+        "reason": ". ".join(reasons) + ".",
+        "fairness_note": "Scoring uses only urgency, wait time, household size, category, area, stock, and expiry. No personal identity traits are used.",
     }
 
 

@@ -187,17 +187,16 @@ def deterministic_analyze(
                 break
 
     cat_human = best_cat.replace("_", " ").title()
-    parts = [f"{cat_human} assistance request"]
+    parts = [f"{cat_human} request"]
     if extracted_area:
         parts.append(f"in {extracted_area}")
     if qty_hint:
-        parts.append(f"for approximately {qty_hint} unit(s)")
+        parts.append(f"for about {qty_hint} unit(s)")
     if hh_hint:
-        parts.append(f"(household of ~{hh_hint})")
+        parts.append(f"for a household of {hh_hint}")
     if urgency_signal in ("critical", "urgent"):
-        parts.append(f"— urgency cue noted: {urgency_signal}")
-    parts.append(f"[detected language: {lang}]")
-    summary = " ".join(parts) + "."
+        parts.append(f", marked {urgency_signal}")
+    summary = " ".join(parts).replace(" ,", ",") + "."
 
     dupes = []
     if existing_requests:
@@ -225,8 +224,8 @@ def deterministic_analyze(
         "pii_redacted": pii_redacted or [],
         "human_review_required": True,
         "disclaimer": (
-            "Deterministic multilingual parser output (Gemini live API unavailable or unconfigured). "
-            "Informational only — does not determine eligibility or deny assistance."
+            "Created locally on this server because Gemini is not connected. "
+            "For reference only. Staff always review and decide."
         ),
     }
 
@@ -400,8 +399,8 @@ def analyze_welfare_request(
             "pii_redacted": pii_found,
             "human_review_required": True,
             "disclaimer": (
-                "AI-assisted summary generated via Google Gemini after PII redaction. "
-                "Human review is always required — AI never approves or denies assistance."
+                "Summarized with Google Gemini after stripping personal details. "
+                "For reference only. Staff always review and decide."
             ),
         }
     except urllib.error.HTTPError as exc:

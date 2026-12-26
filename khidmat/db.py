@@ -368,7 +368,7 @@ class Database:
                 ("admin", "Operations Lead (Demo)", "admin", "Karachi"),
                 ("donor", "Al-Khair Kitchen (Demo)", "donor", "Gulshan-e-Iqbal"),
                 ("beneficiary", "Household Member (Demo)", "beneficiary", "Korangi"),
-                ("volunteer", "Bilal Q. — Rider (Demo)", "volunteer", "Korangi"),
+                ("volunteer", "Bilal Q. (Rider)", "volunteer", "Korangi"),
             ]
             for name, display_name, role, area in demo_users:
                 exists = conn.execute("SELECT 1 FROM users WHERE name = ?", (name,)).fetchone()
@@ -427,54 +427,54 @@ class Database:
         ben1 = _get_or_create_demo_user("beneficiary", "Household Member (Demo)", "beneficiary", "Korangi")
         ben2 = _get_or_create_demo_user("ben_lyari", "Synthetic Household B (Demo)", "beneficiary", "Lyari", "roman_ur")
         ben3 = _get_or_create_demo_user("ben_orangi", "Synthetic Household C (Demo)", "beneficiary", "Orangi Town", "ur")
-        vol1 = _get_or_create_demo_user("volunteer", "Bilal Q. — Rider (Demo)", "volunteer", "Korangi")
-        vol2 = _get_or_create_demo_user("volunteer_east", "Sana R. — Dispatch (Demo)", "volunteer", "Gulshan-e-Iqbal")
+        vol1 = _get_or_create_demo_user("volunteer", "Bilal Q. (Rider)", "volunteer", "Korangi")
+        vol2 = _get_or_create_demo_user("volunteer_east", "Sana R. (Dispatch)", "volunteer", "Gulshan-e-Iqbal")
 
         # Synthetic donations (including perishable cooked meals with future FEFO expiry & 1 expired safety example).
         donations_seed = [
             (
                 "DON-1001", donor1,
-                "[SYNTHETIC DEMO] Freshly packed daal-chawal dinner boxes",
+                "Freshly packed daal-chawal dinner boxes",
                 "cooked_meals", "meals", "Korangi", 40, 60,
                 iso_utc(now_dt - timedelta(hours=1)), iso_utc(now_dt + timedelta(hours=5)),
-                "Today 18:00 - 21:00 PKT", "Keep insulated; distribute within 5 hours.",
+                "Today 18:00 to 21:00 PKT", "Keep insulated; distribute within 5 hours.",
                 "Partially Allocated", now_dt - timedelta(hours=2),
             ),
             (
                 "DON-1002", donor1,
-                "[SYNTHETIC DEMO] Monthly dry ration bags (flour, rice, lentils, oil)",
+                "Monthly dry ration bags (flour, rice, lentils, oil)",
                 "dry_ration", "packs", "Gulshan-e-Iqbal", 25, 25,
                 None, iso_utc(now_dt + timedelta(days=90)),
-                "Daily 09:00 - 17:00 PKT", "Store in dry cool area.",
+                "Daily 09:00 to 17:00 PKT", "Store in dry cool area.",
                 "Available", now_dt - timedelta(days=1),
             ),
             (
                 "DON-1003", donor2,
-                "[SYNTHETIC DEMO] Clean drinking water 5L bottles",
+                "Clean drinking water 5L bottles",
                 "water_beverages", "liters", "Lyari", 80, 100,
                 None, iso_utc(now_dt + timedelta(days=120)),
-                "Weekdays 10:00 - 18:00 PKT", "Sealed caps verified before pickup.",
+                "Weekdays 10:00 to 18:00 PKT", "Sealed caps verified before pickup.",
                 "Partially Allocated", now_dt - timedelta(days=2),
             ),
             (
                 "DON-1004", donor2,
-                "[SYNTHETIC DEMO] Infant porridge and nutrition kits",
+                "Infant porridge and nutrition kits",
                 "baby_nutrition", "kits", "Saddar", 14, 14,
                 None, iso_utc(now_dt + timedelta(days=45)),
-                "Mon-Sat 11:00 - 16:00 PKT", "Check batch seal at handover.",
+                "Mon to Sat 11:00 to 16:00 PKT", "Check batch seal at handover.",
                 "Available", now_dt - timedelta(hours=14),
             ),
             (
                 "DON-1005", donor1,
-                "[SYNTHETIC DEMO] Family hygiene soap & sanitizer kits",
+                "Family hygiene soap and sanitizer kits",
                 "hygiene_supplies", "kits", "Orangi Town", 30, 30,
                 None, iso_utc(now_dt + timedelta(days=180)),
-                "Daily 10:00 - 16:00 PKT", "Standard dry packaging.",
+                "Daily 10:00 to 16:00 PKT", "Standard dry packaging.",
                 "Available", now_dt - timedelta(days=3),
             ),
             (
                 "DON-1006", donor2,
-                "[SYNTHETIC DEMO] Expired cooked lunch trays (blocked safety demo)",
+                "Expired cooked lunch trays (blocked after expiry)",
                 "cooked_meals", "meals", "Landhi", 0, 10,
                 iso_utc(now_dt - timedelta(hours=18)), iso_utc(now_dt - timedelta(hours=2)),
                 "Closed", "Automatically blocked from allocation after expiry.",
@@ -496,52 +496,52 @@ class Database:
         requests_seed = [
             (
                 "REQ-1001", ben1,
-                "[SYNTHETIC DEMO] Evening cooked meals needed for a family of 6 in Korangi No. 4",
+                "Evening cooked meals needed for a family of 6 in Korangi No. 4",
                 "cooked_meals", "meals", "Korangi", 12, 0, 6, 3, "en", "Approved",
                 "Approved for meal support after desk verification.", admin_id, now_dt - timedelta(hours=9),
                 "No dietary restrictions reported.",
             ),
             (
                 "REQ-1002", ben2,
-                "[SYNTHETIC DEMO] Ghr mein mahine ka dry ration chahiye, 5 afrad hain, Lyari zone",
+                "Ghr mein mahine ka dry ration chahiye, 5 afrad hain, Lyari zone",
                 "dry_ration", "packs", "Lyari", 4, 0, 5, 2, "roman_ur", "Pending",
                 None, None, now_dt - timedelta(hours=16),
-                "Roman Urdu sample request for triage demo.",
+                "Roman Urdu sample request.",
             ),
             (
                 "REQ-1003", ben3,
-                "[SYNTHETIC DEMO] اورنگی ٹاؤن میں پانچ افراد کے لیے بچوں کی غذائی اشیاء اور دودھ درکار ہے",
+                "اورنگی ٹاؤن میں پانچ افراد کے لیے بچوں کی غذائی اشیاء اور دودھ درکار ہے",
                 "baby_nutrition", "kits", "Orangi Town", 3, 0, 5, 3, "ur", "Pending",
                 None, None, now_dt - timedelta(hours=5),
-                "Urdu RTL sample request for multilingual AI demo.",
+                "Urdu sample request.",
             ),
             (
                 "REQ-1004", ben1,
-                "[SYNTHETIC DEMO] Cooked dinner meals for elderly neighbors (2 households)",
+                "Cooked dinner meals for elderly neighbors (2 households)",
                 "cooked_meals", "meals", "Korangi", 8, 8, 4, 2, "en", "In Transit",
                 "Approved and allocated from Al-Khair Kitchen.", admin_id, now_dt - timedelta(hours=12),
                 "Ground-floor handover preferred.",
             ),
             (
                 "REQ-1005", ben2,
-                "[SYNTHETIC DEMO] Clean drinking water supply for household of 7",
+                "Clean drinking water supply for household of 7",
                 "water_beverages", "liters", "Lyari", 20, 20, 7, 2, "en", "Delivered",
                 "Delivered and confirmed with handover code.", admin_id, now_dt - timedelta(days=2),
-                "Completed synthetic delivery.",
+                "Completed sample delivery.",
             ),
             (
                 "REQ-1006", ben1,
-                "[SYNTHETIC DEMO] Cooked meals support for temporary guests",
+                "Cooked meals support for temporary guests",
                 "cooked_meals", "meals", "Korangi", 12, 12, 6, 1, "en", "Delivered",
                 "Fulfilled from Korangi batch.", admin_id, now_dt - timedelta(days=4),
-                "Completed synthetic record for trend analytics.",
+                "Completed sample record.",
             ),
             (
                 "REQ-1007", ben3,
-                "[SYNTHETIC DEMO] Family hygiene kits needed near Orangi sector",
+                "Family hygiene kits needed near Orangi sector",
                 "hygiene_supplies", "kits", "Orangi Town", 2, 0, 4, 1, "en", "Needs Info",
                 "Please confirm approximate pickup point landmark without sharing house number.", admin_id, now_dt - timedelta(hours=28),
-                "Awaiting general landmark clarification.",
+                "Waiting for landmark note.",
             ),
         ]
         req_ids = {}
@@ -604,7 +604,7 @@ class Database:
         # Seed initial notifications & audit entries.
         conn.execute(
             """INSERT INTO notifications(user_id, category, title, message, link_panel, created_at)
-               VALUES (?, 'alert', 'Synthetic demo data loaded', 'All preloaded records represent fictional Karachi operations for demonstration only.', 'overview', ?)""",
+               VALUES (?, 'alert', 'Sample demo data loaded', 'Preloaded records are fictional Karachi examples for preview only.', 'overview', ?)""",
             (admin_id, now),
         )
         conn.execute(
@@ -619,7 +619,7 @@ class Database:
         )
         conn.execute(
             """INSERT INTO audit(actor, actor_role, event, entity_type, entity_id, detail, created_at)
-               VALUES (?, 'system', 'demo_seed', 'system', NULL, 'Seeded clearly labeled synthetic Karachi welfare dataset', ?)""",
+               VALUES (?, 'system', 'demo_seed', 'system', NULL, 'Loaded sample Karachi preview records', ?)""",
             (admin_id, now),
         )
 
