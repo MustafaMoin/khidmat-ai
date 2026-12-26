@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.0.4 — 2026-12-27 (Live Gemini 3.5 Flash Lite Verification)
+### Changed
+- Switched default `GEMINI_MODEL` from `gemini-2.5-flash` to `gemini-3.5-flash-lite` across `khidmat/config.py`, `.env.example`, `docker-compose.yml`, `tests/test_ai.py`, and docs after live API testing showed new Google AI Studio keys return HTTP 404 for `models/gemini-2.5-flash`.
+- Added `GEMINI_API_KEY` (Secret) and `GEMINI_MODEL=gemini-3.5-flash-lite` (Config) to Vercel `production` environment (`mustafamoin67-9659/khidmat-ai`).
+### Verified
+- Live Gemini REST checks passed against `gemini-3.5-flash-lite` for Roman Urdu with phone redaction, Urdu script with CNIC redaction, and prompt-injection flagging without auto-approval.
+- Redeployed Vercel production and verified `gemini_configured: true`, `gemini_model: "gemini-3.5-flash-lite"`, and live `/api/ai/analyze` returning `source: "gemini"`.
+
 ## 6.0.3 — 2026-12-27 (GitHub Published & Live on Vercel)
 ### Added
 - Published repository to `https://github.com/MustafaMoin/khidmat-ai` (`main` branch).

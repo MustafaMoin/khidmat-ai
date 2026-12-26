@@ -1,4 +1,4 @@
-# Release Checklist — Khidmat AI v6.0.2
+# Release Checklist — Khidmat AI v6.0.4
 
 Status Legend:
 - `COMPLETE AND VERIFIED` — implemented and verified with actual test/browser evidence in this session
@@ -23,7 +23,7 @@ Status Legend:
 ## AI Gate
 - [x] `COMPLETE AND VERIFIED` — Server-side Gemini REST integration (`x-goog-api-key`, `systemInstruction`, strict `responseSchema`, timeout, retries, prompt-injection defense, PII redaction, consent gate) tested with HTTP mocks
 - [x] `COMPLETE AND VERIFIED` — Deterministic EN / Roman Urdu / Urdu fallback tested live in backend tests and Chromium E2E
-- [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Live Google Gemini API call (requires `GEMINI_API_KEY` not provided in this environment)
+- [x] `COMPLETE AND VERIFIED` — Live Google Gemini API call (`gemini-3.5-flash-lite`, verified with Roman Urdu + phone redaction, Urdu script + CNIC redaction, and prompt-injection defense; `gemini-2.5-flash` returned HTTP 404 on new keys and was replaced as default)
 
 ## Security Gate
 - [x] `COMPLETE AND VERIFIED` — Email-or-username signup, optional display name, and 8+ char letter+number password rule (PBKDF2-HMAC-SHA256 600k iterations + legacy V5 rehash), lockout, IP rate limiting
@@ -34,7 +34,7 @@ Status Legend:
 
 ## Testing Gate
 - [x] `COMPLETE AND VERIFIED` — Python compilation (`compileall`) & JS syntax checks (`node --check`)
-- [x] `COMPLETE AND VERIFIED` — 28/28 unit, AI-mock, integration, and security tests pass in standard Python and `-O` mode
+- [x] `COMPLETE AND VERIFIED` — 30/30 unit, AI-mock, integration, and security tests pass in standard Python and `-O` mode
 - [x] `COMPLETE AND VERIFIED` — Full 6-step interactive Playwright Chromium QA (auth EN/Urdu RTL, email signup `mustafa.qa@example.com`, Admin tabs & profile modal, Beneficiary PII redaction & Local summary, Volunteer strict lifecycle, Donor zero-PII check, 0 raw tokens/em-dashes)
 
 ## DevOps, GitHub & Documentation Gate

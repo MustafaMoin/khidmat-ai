@@ -180,7 +180,7 @@ class Settings:
     trust_proxy: bool = False
     allowed_hosts: tuple[str, ...] = field(default_factory=tuple)
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_timeout_seconds: int = 15
     gemini_max_retries: int = 2
     max_body_bytes: int = 65536
@@ -255,7 +255,7 @@ def load_settings() -> Settings:
     if app_env == "production" and pbkdf2_iterations < 310_000:
         raise RuntimeError("PBKDF2_ITERATIONS must be at least 310000 in production.")
 
-    gemini_model = (os.getenv("GEMINI_MODEL") or "gemini-2.5-flash").strip()
+    gemini_model = (os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite").strip()
     if not gemini_model or "/" in gemini_model or ".." in gemini_model or "?" in gemini_model:
         raise RuntimeError("GEMINI_MODEL contains invalid characters.")
 

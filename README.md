@@ -58,7 +58,7 @@ Open **http://127.0.0.1:8000**.
 ### Optional: Live Google Gemini API
 ```bash
 export GEMINI_API_KEY="your-key-here"
-export GEMINI_MODEL="gemini-2.5-flash"
+export GEMINI_MODEL="gemini-3.5-flash-lite"
 DEMO_MODE=1 python3 app.py
 ```
 If `GEMINI_API_KEY` is omitted, the application remains fully functional using the local EN/Urdu/Roman-Urdu summary fallback and labels outputs **`Local summary`**.
@@ -138,7 +138,7 @@ khidmat-ai/
 
 ## Known Limitations
 
-- Live Google Gemini API calls require an external `GEMINI_API_KEY`; verified locally via unit-tested HTTP mocks and live deterministic fallback.
+- Live Google Gemini API is verified using **`gemini-3.5-flash-lite`** (with automatic local fallback when `GEMINI_API_KEY` is unset or rate-limited).
 - Docker Engine daemon was unavailable in this build environment, so `Dockerfile` and `docker-compose.yml` were verified structurally rather than executed via `docker build`.
 - SMS/WhatsApp notifications, GPS routing, identity verification documents, and cold-chain temperature sensors are out of scope for this release.
 - No independent third-party penetration test or formal security certification has been performed.

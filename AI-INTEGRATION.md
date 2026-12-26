@@ -13,7 +13,7 @@ Khidmat AI integrates the **Google Gemini REST API** (`v1beta/models/{model}:gen
 2. **Server-Side Key Handling**: Read strictly from `GEMINI_API_KEY`; passed via `x-goog-api-key` HTTP header (never in URL query string, never sent to browser).
 3. **PII Redaction**: `khidmat.security.redact_pii()` scrubs CNICs, mobile/landline numbers, emails, house/flat/street references, and self-introduction name phrases *before* any external call.
 4. **Prompt-Injection Defense**: User text is wrapped inside `<untrusted_request>...</untrusted_request>` tags with closing-tag neutralization. `systemInstruction` explicitly instructs the model to treat enclosed content as untrusted data and ignore commands. Post-response validation sanitizes any hallucinated automatic approval/rejection text and forces `human_review_required: true`.
-5. **Strict Output Validation**: `generationConfig` sets `responseMimeType: "application/json"` and an OpenAPI-style `responseSchema` (using `gemini-2.5-flash` by default, configurable via `GEMINI_MODEL`). Every returned field is re-validated server-side against enums, lengths, and numeric bounds.
+5. **Strict Output Validation**: `generationConfig` sets `responseMimeType: "application/json"` and an OpenAPI-style `responseSchema` (using `gemini-3.5-flash-lite` by default, configurable via `GEMINI_MODEL`). Every returned field is re-validated server-side against enums, lengths, and numeric bounds.
 6. **Reliability**: Configurable request timeout (`GEMINI_TIMEOUT_SECONDS`, default `15s`) and bounded exponential-backoff retries (`GEMINI_MAX_RETRIES`, default `2`) on HTTP 429/5xx and transient network errors.
 
 ## Deterministic Multilingual Fallback
@@ -21,4 +21,4 @@ Whenever `GEMINI_API_KEY` is unset, rate-limited, timed out, or returns malforme
 
 ## Verification Status
 - **Mocked Live Protocol & Failure Paths**: Verified in `tests/test_ai.py` (valid JSON, `x-goog-api-key` header, PII redaction before send, prompt-injection tag escape, eligibility sanitization, malformed JSON, HTTP 429 retry + fallback, timeout fallback, Urdu/Roman-Urdu deterministic fallback).
-- **Live Gemini API Call**: Not executed in this environment because no `GEMINI_API_KEY` is configured. To verify live locally, set `GEMINI_API_KEY` in your shell and submit a synthetic request with consent ticked.
+- **Live Gemini API Verification (`gemini-3.5-flash-lite`)**: **PASS** (verified locally and on Vercel production). Note: new Google AI Studio keys return HTTP 404 for `gemini-2.5-flash` ("no longer available to new users"); switching default to `gemini-3.5-flash-lite` resolved this. Tested with Roman Urdu + fake phone (`pii=['phone']`), Urdu script + fake CNIC (`pii=['cnic']`), and prompt-injection attempt (blocked & flagged `potential_prompt_injection`).

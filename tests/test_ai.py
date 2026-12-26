@@ -16,7 +16,7 @@ def _make_settings(key: str = "test-key-synthetic", retries: int = 1) -> Setting
     return Settings(
         app_env="test",
         gemini_api_key=key,
-        gemini_model="gemini-2.5-flash",
+        gemini_model="gemini-3.5-flash-lite",
         gemini_timeout_seconds=5,
         gemini_max_retries=retries,
     )
@@ -86,7 +86,7 @@ class AiIntegrationTests(unittest.TestCase):
                 _make_settings(),
             )
         self.assertEqual(res["source"], "gemini")
-        self.assertEqual(res["model"], "gemini-2.5-flash")
+        self.assertEqual(res["model"], "gemini-3.5-flash-lite")
         self.assertNotIn("test-key-synthetic", captured["url"])
         self.assertEqual(captured["key_hdr"], "test-key-synthetic")
         sent_text = captured["body"]["contents"][0]["parts"][0]["text"]
