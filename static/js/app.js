@@ -304,6 +304,7 @@
           payload.preferred_language = i18n.getLang();
           const res = await api.post("/api/register", payload);
           api.setCsrfToken(res.csrf_token);
+          state.authTab = "login";
           state.view = "overview";
           await refreshData();
           ui.toast("Account created successfully.", "success");
@@ -552,6 +553,9 @@
     api.setCsrfToken(null);
     state.data = null;
     state.lastAiResult = null;
+    state.authTab = "login";
+    state.notifOpen = false;
+    state.mobileNavOpen = false;
     renderAuth();
   }
 

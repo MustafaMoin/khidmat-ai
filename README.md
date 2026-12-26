@@ -9,7 +9,7 @@ Designed for the **Khidmat — Food and Welfare** challenge track of CodeStorm K
 ## Key Capabilities
 
 - **Four Role-Based Portals**
-  - **Admin Operations Command Center**: KPI dashboard, request review queue (Approve / Reject / Needs Info with recorded reasons), duplicate review, explainable allocation approval, food-safety inventory monitoring, exception resolution (reassign or cancel with safe restock), volunteer roster, real DB-derived impact analytics, filterable audit logs, CSV export, and user account provisioning.
+  - **Admin Operations Overview**: KPI dashboard, request review queue (Approve / Reject / Needs Info with recorded reasons), duplicate review, rule-based allocation approval, food-safety inventory monitoring, exception resolution (reassign or cancel with safe restock), volunteer roster, live analytics, filterable audit logs, CSV export, and user account provisioning.
   - **Donor Portal**: Donation submission with category, unit, pickup window, preparation & expiry timestamps, automatic expiry blocking, stock utilization tracking, anonymized delivery confirmations, and personal impact metrics.
   - **Beneficiary Portal**: Simple, dignified request submission in **English**, **Roman Urdu**, and **Urdu (full RTL)**, household size & urgency selection, explicit AI consent toggle, request tracking stepper (`Pending -> Approved -> Assigned -> Pickup Confirmed -> In Transit -> Delivered`), transparent administrative explanations, handover codes, and edit/withdraw controls.
   - **Volunteer Portal**: Field-ready pickup and delivery cards with enforced state transitions (`Assigned -> Pickup Confirmed -> In Transit -> Delivered`), handover codes, handling instructions, operational issue reporting, and delivery history.
@@ -58,7 +58,7 @@ export GEMINI_API_KEY="your-key-here"
 export GEMINI_MODEL="gemini-2.5-flash"
 DEMO_MODE=1 python3 app.py
 ```
-If `GEMINI_API_KEY` is omitted, the application remains fully functional using the deterministic EN/Urdu/Roman-Urdu fallback and clearly labels outputs `Deterministic Fallback`.
+If `GEMINI_API_KEY` is omitted, the application remains fully functional using the local EN/Urdu/Roman-Urdu summary fallback and labels outputs **`Local summary`**.
 
 ---
 
@@ -71,7 +71,7 @@ When `DEMO_MODE=1` is set (strictly refused when `APP_ENV=production`), four syn
 | `admin` | Operations Admin | Operations Lead (Demo) |
 | `donor` | Donor | Al-Khair Kitchen (Demo) |
 | `beneficiary` | Beneficiary | Household Member (Demo) |
-| `volunteer` | Volunteer | Bilal Q. — Rider (Demo) |
+| `volunteer` | Volunteer | Bilal Q. (Rider) |
 
 > **Security notice:** Never enable `DEMO_MODE=1` on a public server. Use `APP_ENV=production`, `SECURE_COOKIE=1`, `ADMIN_PASSWORD=...`, and HTTPS behind a reverse proxy.
 

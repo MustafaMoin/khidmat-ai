@@ -1,18 +1,20 @@
-=== KHIDMAT AI V6.0.1 VERIFICATION (2026-12-27T01:40:33.3307740+05:00) ===
-PY_COMPILE: PASS
-JS_SYNTAX: PASS (6/6: api.js, app.js, charts.js, i18n.js, icons.js, ui.js)
-CLEAN_VENV: PASS (fresh python -m venv, 0 third-party packages; /api/health ok=True, /api/ready status=ready, schema_version=2)
-PIP_AUDIT (requirements-prod.txt): No known vulnerabilities found
-SECRET_SCAN: PASS (0 matches for API keys or private key headers)
-AUTOMATED SUITE (python test_flow.py): Ran 28 tests in 5.416s - OK
-AUTOMATED SUITE (python -O test_flow.py): Ran 28 tests in 6.473s - OK
-BROWSER E2E (python test_browser.py): PASS (4 portals, 6 viewports 1920x1080..360x800, Urdu RTL, AI fallback, delivery flow, Escape modal close, 0 JS/console/CSP errors, 0 failed HTTP calls, 0 horizontal overflow)
-ASSET BUDGET: 174,545 B raw / 41,913 B gzip across 10 static files
-API LATENCY (25 req/endpoint): / p50=13.04ms | /api/health p50=14.72ms | /api/ready p50=15.42ms | /api/meta p50=15.43ms | /api/data p50=16.98ms | /api/matches p50=16.47ms | /api/analytics p50=17.91ms (p95=36.06ms)
-WCAG 2.2 AA AUDIT (Chromium): First Tab focus=A#.skip-link | Account & Security modal + wrong-pw rejection + Escape: PASS
-  [login_en] contrast: 29/29 pass (fails=0), labels=0, buttons=0, h1=1, lang=en, dir=ltr
-  [admin_overview] contrast: 68/68 pass (fails=0), labels=0, buttons=0, h1=1, lang=en, dir=ltr
-  [admin_allocations] contrast: 91/91 pass (fails=0), labels=0, buttons=0, h1=1, lang=en, dir=ltr
-  [beneficiary_new_en] contrast: 34/34 pass (fails=0), labels=0, buttons=0, h1=1, lang=en, dir=ltr
-  [beneficiary_new_ur_rtl] contrast: 34/34 pass (fails=0), labels=0, buttons=0, h1=1, lang=ur, dir=rtl
-DEMO VIDEO: D:\khidmat-ai\khidmat-ai\demo\khidmat-ai-demo.mp4 (38.2s, 15 live Chromium scenes, 1280x720 H.264 yuv420p, 0.96 MB)
+=== KHIDMAT AI V6.0.2 VERIFICATION (2026-12-27T03:18:48.2926542+05:00) ===
+PY_COMPILE: PASS (khidmat/)
+JS_SYNTAX: PASS (static/js/app.js)
+AUTOMATED SUITE (python test_flow.py): Ran 28 tests in 16.406s - OK
+AUTOMATED SUITE (python -O test_flow.py): Ran 28 tests in 16.410s - OK
+BROWSER E2E (python test_browser.py): PASS (4 portals, 6 viewports 1920x1080..360x800, Urdu RTL, AI fallback, delivery flow, keyboard Escape, 0 JS/console/CSP errors, 0 failed HTTP calls, 0 horizontal overflow)
+6-STEP INTERACTIVE PLAYWRIGHT QA: PASS (6/6)
+  - Step 1: Auth EN/Urdu RTL -> PASS
+  - Step 2: Email Signup (mustafa.qa@example.com / mustafa123) -> Donor Portal + Logout to Sign-In -> PASS
+  - Step 3: Admin Portal + Match Approval + All Tabs + Account & Security Modal (Escape) -> PASS
+  - Step 4: Beneficiary Roman Urdu + PII Redaction (phone) + Local summary + Urdu RTL -> PASS
+  - Step 5: Volunteer Pickup Confirmed -> In Transit -> Delivered -> PASS
+  - Step 6: Donor Overview & Zero-PII Delivery Updates -> PASS
+  - Errors: 0 page/console/HTTP errors, 0 raw tokens/em-dashes, 0 PII leaks
+DEMO VIDEO: D:\khidmat-ai\khidmat-ai\demo\khidmat-ai-demo.mp4 (38.2s, 15 live Chromium scenes, 1280x720 H.264 yuv420p, 0.88 MB, clean captions without em-dashes)
+EXTERNAL ITEMS REMAINING:
+  - Live Gemini API call: GEMINI_API_KEY not set in environment/local .env
+  - Docker image build: Docker Desktop stopped by user preference
+  - Remote GitHub push: no git remote / gh CLI configured
+  - Public HTTPS hosting & external video upload URL

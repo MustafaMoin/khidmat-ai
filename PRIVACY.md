@@ -18,4 +18,4 @@ Khidmat AI follows data minimization and dignity-first design principles for vul
 - When Gemini is unconfigured, requests are processed locally via the deterministic fallback with zero external transmission.
 
 ## Demonstration Data Policy
-All preloaded records created by `SEED_DEMO_DATA=1` are explicitly prefixed `[SYNTHETIC DEMO]` and flagged `is_demo = 1`. No real beneficiary records appear in code, tests, screenshots, or documentation.
+All preloaded records created by `SEED_DEMO_DATA=1` are flagged `is_demo = 1`, displayed with clean **`Demo`** badges, and disclosed via the top preview banner. No real beneficiary records appear in code, tests, screenshots, or documentation.

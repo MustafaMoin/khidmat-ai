@@ -54,7 +54,7 @@ Every day across Karachi, generous kitchens and donors offer fresh meals while f
 
 ## Recorded Demo Video (Actual Working Application)
 A real captioned 1280×720 H.264 MP4 walkthrough recorded directly from the running Khidmat AI application (using synthetic demonstration data) is included at:
-- **`demo/khidmat-ai-demo.mp4`** (38.2 seconds, 15 live Chromium scenes, ~0.96 MB, `yuv420p`, `+faststart`, no fabricated mockups)
+- **`demo/khidmat-ai-demo.mp4`** (38.2 seconds, 15 live Chromium scenes, ~0.88 MB, `yuv420p`, `+faststart`, no fabricated mockups)
 
 To add live voiceover or re-record longer narrated takes at `1920×1080`, run OBS Studio, Windows Xbox Game Bar (`Win+G`), or Loom while serving:
 ```powershell

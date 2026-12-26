@@ -15,7 +15,7 @@ Error responses follow a consistent JSON envelope:
 | `GET` | `/api/ready` | Database readiness + schema version (`200`). |
 | `GET` | `/api/meta` | Categories, units, Karachi areas, languages, `demo_mode`, `gemini_configured`. |
 | `POST` | `/api/login` | Authenticate `{ name, password }`; sets `HttpOnly; SameSite=Strict` cookie and returns `csrf_token` + user. Rate-limited & lockout-protected (`401`, `429`). |
-| `POST` | `/api/register` | Create non-admin account `{ name, display_name, role, password, service_area, preferred_language }` (`201`, `400`, `409`). |
+| `POST` | `/api/register` | Create non-admin account `{ name (email or username), display_name?, role, password (8+ chars, letters + number), service_area, preferred_language }` (`201`, `400`, `409`). |
 
 ## Authenticated Shared Endpoints
 

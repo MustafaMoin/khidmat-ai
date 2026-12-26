@@ -1,4 +1,4 @@
-# Release Checklist — Khidmat AI v6.0.0
+# Release Checklist — Khidmat AI v6.0.2
 
 Status Legend:
 - `COMPLETE AND VERIFIED` — implemented and verified with actual test/browser evidence in this session
@@ -26,7 +26,7 @@ Status Legend:
 - [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Live Google Gemini API call (requires `GEMINI_API_KEY` not provided in this environment)
 
 ## Security Gate
-- [x] `COMPLETE AND VERIFIED` — PBKDF2-HMAC-SHA256 (600k iterations + legacy V5 rehash), password policy, lockout, IP rate limiting
+- [x] `COMPLETE AND VERIFIED` — Email-or-username signup, optional display name, and 8+ char letter+number password rule (PBKDF2-HMAC-SHA256 600k iterations + legacy V5 rehash), lockout, IP rate limiting
 - [x] `COMPLETE AND VERIFIED` — SHA-256 hashed server-side sessions, `HttpOnly; SameSite=Strict` cookies, CSRF synchronizer token, Origin check, cookie clear on logout
 - [x] `COMPLETE AND VERIFIED` — RBAC, IDOR prevention, cross-role privacy shielding, parameterized SQL, strict CSP (zero `'unsafe-inline'`), path traversal guard, CSV formula neutralization, concurrent race-test safety, `APP_ENV=production DEMO_MODE=1` refusal
 - [x] `COMPLETE AND VERIFIED` — Static secret scan (0 hardcoded API keys / private keys) and `pip-audit -r requirements-prod.txt` (no known vulnerabilities found)
@@ -35,7 +35,7 @@ Status Legend:
 ## Testing Gate
 - [x] `COMPLETE AND VERIFIED` — Python compilation (`compileall`) & JS syntax checks (`node --check`)
 - [x] `COMPLETE AND VERIFIED` — 28/28 unit, AI-mock, integration, and security tests pass in standard Python and `-O` mode
-- [x] `COMPLETE AND VERIFIED` — Chromium E2E passes all 4 portals, 6 viewports, Urdu RTL, keyboard Escape, 0 JS/CSP/console errors, 0 failed HTTP calls
+- [x] `COMPLETE AND VERIFIED` — Full 6-step interactive Playwright Chromium QA (auth EN/Urdu RTL, email signup `mustafa.qa@example.com`, Admin tabs & profile modal, Beneficiary PII redaction & Local summary, Volunteer strict lifecycle, Donor zero-PII check, 0 raw tokens/em-dashes)
 
 ## DevOps, GitHub & Documentation Gate
 - [x] `COMPLETE AND VERIFIED` — Modular package, `.env.example`, `.gitignore`, `.dockerignore`, `requirements-prod.txt`, `LICENSE`, expanded GitHub Actions CI, WSGI adapter (`WSGI_IMPORT: PASS`)
@@ -45,5 +45,5 @@ Status Legend:
 - [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Push to remote GitHub repository (no remote URL / credentials configured)
 - [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Live public HTTPS deployment (no hosting target/credentials configured)
 - [x] `COMPLETE AND VERIFIED` — Clean isolated Python venv verification (zero third-party runtime packages; `/api/health`, `/api/ready`, schema v2), asset budget (41.9 KB gzip), and local latency benchmark (13–18 ms p50)
-- [x] `COMPLETE AND VERIFIED` — Actual captioned H.264 demo video recorded from live Chromium app (`demo/khidmat-ai-demo.mp4`, 38.2s, 0.96 MB)
+- [x] `COMPLETE AND VERIFIED` — Actual captioned H.264 demo video recorded from live Chromium app (`demo/khidmat-ai-demo.mp4`, 38.2s, humanized UI & captions)
 - [ ] `BLOCKED BY EXTERNAL REQUIREMENT` — Upload demo video to external host (YouTube/Vimeo) and paste URL in `SUBMISSION.md`
